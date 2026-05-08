@@ -1,0 +1,62 @@
+﻿@model DormitoryVinh.Models.Student
+@{
+    ViewData["Title"] = "Đăng Nhập Ký Túc Xá";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div style="max-width: 450px; margin: 360px auto;margin-bottom: 40px; padding: 40px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid #e0e0e0;">
+
+    <h3 style="text-align: center; color: #024897; font-weight: bold; margin-bottom: 30px;">ĐĂNG NHẬP KTX</h3>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger" style="text-align: center; border-radius: 4px;">@ViewBag.Error</div>
+    }
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success" style="text-align: center; border-radius: 4px;">@TempData["Message"]</div>
+    }
+
+    <form asp-action="Login" method="post">
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold; margin-bottom: 8px; display: block; color: #333;">Tài khoản (Email trường cấp)</label>
+            <input type="t"
+                   asp-for="Username"
+                   class="form-control py-4"
+                   required
+                   placeholder="Ví dụ: mssv@truong.edu.vn"
+                   autocapitalize="none"
+                   autocomplete="off"
+                   spellcheck="false"
+                   style="border-radius: 6px; text-transform: lowercase;"
+                   oninput="this.value = this.value.toLowerCase()"
+                   onblur="this.value = this.value.toLowerCase()" />
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold; margin-bottom: 8px; display: block; color: #333;">Mật khẩu</label>
+            <input type="password"
+                   asp-for="Password"
+                   class="form-control"
+                   required
+                   placeholder="Nhập mật khẩu..."
+                   style="padding: 12px; border-radius: 4px; width: 100%; border: 1px solid #ccc;" />
+        </div>
+
+        <div style="text-align: right; margin-bottom: 30px;">
+            <a asp-action="ForgotPassword" asp-controller="Access" style="color: #024897; text-decoration: none; font-size: 0.95rem;">
+                Quên mật khẩu?
+            </a>
+        </div>
+
+        <button type="submit" style="width: 100%; padding: 14px; background-color: #024897; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; text-transform: uppercase;">
+            Đăng Nhập
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 25px; border-top: 1px solid #eee; padding-top: 20px;">
+        <span style="color: #666;">Tân sinh viên chưa có tài khoản? </span><br />
+        <a asp-action="Register" style="color: #024897; font-weight: bold; text-decoration: none; display: inline-block; margin-top: 5px;">Đăng ký nội trú ngay</a>
+    </div>
+
+</div>

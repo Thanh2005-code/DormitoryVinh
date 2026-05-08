@@ -1,0 +1,209 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <title>Hệ thống Quản lý KTX Vinh</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" type="text/css" href="~/Admin/css/main.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
+    <link rel="stylesheet" type="text/css" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-confirm/3.3.2/jquery-confirm.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/2.1.2/sweetalert.min.js"></script>
+
+    <script src="https://cdn.ckeditor.com/4.20.2/standard/ckeditor.js"></script>
+
+    <style>
+        /* ĐÃ FIX: Ép màu Xanh ĐH Vinh cho thanh Header phía trên */
+        .app-header {
+            background-color: #024897 !important;
+        }
+        /* Ép màu Xanh ĐH Vinh cho Sidebar khi active */
+        .app-menu__item.active, .app-menu__item:hover, .app-menu__item:focus {
+            background: #024897 !important;
+            border-left-color: #C10017 !important; /* Điểm nhấn viền Đỏ */
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body onload="time()" class="app sidebar-mini rtl">
+    <header class="app-header">
+        <a class="app-sidebar__toggle" href="#" data-toggle="sidebar" aria-label="Hide Sidebar"></a>
+        <ul class="app-nav">
+            <li>
+                <a class="app-nav__item" asp-area="Admin" asp-controller="Access" asp-action="Logout" title="Đăng xuất">
+                    <i class='bx bx-log-out bx-rotate-180'></i>
+                </a>
+            </li>
+        </ul>
+    </header>
+
+    <div class="app-sidebar__overlay" data-toggle="sidebar"></div>
+    <aside class="app-sidebar">
+        <div class="app-sidebar__user">
+            <img class="app-sidebar__user-avatar" src="https://ui-avatars.com/api/?name=@(User.Identity?.Name ?? "Admin")&background=024897&color=fff" alt="User Image" style="width: 48px; height: 48px; object-fit: cover; border-radius: 50%;">
+            <div>
+                <p class="app-sidebar__user-name"><b>@(User.Identity?.Name ?? "Admin")</b></p>
+                <p class="app-sidebar__user-designation">
+                    @if (User.IsInRole("Admin") || User.IsInRole("TruongBQL"))
+                    {
+                        <span class="badge badge-danger" style="background-color: #C10017;">Trưởng Ban Quản Lý</span>
+                    }
+                    else if (User.IsInRole("QuanLyPhong"))
+                    {
+                        <span class="badge badge-info">Cán bộ QL Cơ sở</span>
+                    }
+                    else if (User.IsInRole("QuanLyHopDong"))
+                    {
+                        <span class="badge badge-success">Cán bộ QL Lưu trú</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-secondary">Nhân viên</span>
+                    }
+                </p>
+            </div>
+        </div>
+        <hr>
+
+        <ul class="app-menu">
+            <li>
+                <a class="app-menu__item" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                    <i class='app-menu__icon bx bx-tachometer'></i><span class="app-menu__label">Bảng điều khiển</span>
+                </a>
+            </li>
+
+            @if (User.IsInRole("Admin") || User.IsInRole("TruongBQL"))
+            {
+                <li>
+                    <a class="app-menu__item" asp-area="Admin" asp-controller="Account" asp-action="Index">
+                        <i class='app-menu__icon bx bx-user-voice'></i><span class="app-menu__label">Quản lý Tài khoản</span>
+                    </a>
+                </li>
+            }
+
+            @if (User.IsInRole("Admin") || User.IsInRole("TruongBQL") || User.IsInRole("QuanLyPhong"))
+            {
+                <li>
+                    <a class="app-menu__item" asp-area="Admin" asp-controller="Buildings" asp-action="Index">
+                        <i class='app-menu__icon bx bx-building-house'></i>
+                        <span class="app-menu__label">Quản lý Tòa nhà</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="app-menu__item" asp-area="Admin" asp-controller="Room" asp-action="Index">
+                        <i class='app-menu__icon bx bx-bed'></i>
+                        <span class="app-menu__label">Quản lý Phòng KTX</span>
+                    </a>
+                </li>
+            }
+
+            @if (User.IsInRole("Admin") || User.IsInRole("TruongBQL") || User.IsInRole("QuanLyHopDong"))
+            {
+                <li>
+                    <a class="app-menu__item" asp-area="Admin" asp-controller="Contract" asp-action="Index">
+                        <i class='app-menu__icon bx bx-task'></i><span class="app-menu__label">Quản lý Hợp đồng</span>
+                    </a>
+                </li>
+            }
+
+            @if (User.IsInRole("Admin") || User.IsInRole("TruongBQL") || User.IsInRole("PostManager"))
+            {
+                <li>
+                    <a class="app-menu__item" asp-area="Admin" asp-controller="News" asp-action="Index">
+                        <i class='app-menu__icon bx bx-news'></i> <span class="app-menu__label">Quản lý Thông báo</span>
+                    </a>
+                </li>
+            }
+
+            @if (User.IsInRole("Admin") || User.IsInRole("TruongBQL") || User.IsInRole("ReviewManager"))
+            {
+                <li>
+                    <a class="app-menu__item" asp-area="Admin" asp-controller="Reviews" asp-action="Index">
+                        <i class='app-menu__icon bx bx-calendar-check'></i>
+                        <span class="app-menu__label">Phản hồi Sinh viên</span>
+                    </a>
+                </li>
+            }
+
+            <li style="padding: 0 15px;">
+                <hr style="border-color: rgba(255,255,255,0.2);" />
+            </li>
+            <li>
+                <a class="app-menu__item" asp-area="Admin" asp-controller="Access" asp-action="Logout">
+                    <i class='app-menu__icon bx bx-log-out'></i><span class="app-menu__label">Đăng xuất</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    @RenderBody()
+
+    <script src="~/Admin/vendor/jquery/jquery-3.2.1.min.js"></script>
+    <script src="~/Admin/js/plugins/popper.min.js"></script>
+
+    <script src="~/Admin/vendor/bootstrap/js/bootstrap.min.js"></script>
+
+    <script src="~/Admin/js/plugins/pace.min.js"></script>
+    <script type="text/javascript" src="~/Admin/js/plugins/chart.js"></script>
+    <script src="~/Admin/js/main.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            @if (TempData["Success"] != null)
+            {
+                    <text>
+                    swal({
+                        title: "Thành công!",
+                        text: "@Html.Raw(TempData["Success"])",
+                        icon: "success",
+                        button: "Đóng",
+                    });
+                    </text>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                    <text>
+                    swal({
+                        title: "Có lỗi xảy ra!",
+                        text: "@Html.Raw(TempData["Error"])",
+                        icon: "error",
+                        button: "Thử lại",
+                    });
+                    </text>
+            }
+        });
+    </script>
+
+    <script type="text/javascript">
+        function time() {
+            var today = new Date();
+            var weekday = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+            var day = weekday[today.getDay()];
+            var dd = today.getDate();
+            var mm = today.getMonth() + 1;
+            var yyyy = today.getFullYear();
+            var h = today.getHours();
+            var m = today.getMinutes();
+            var s = today.getSeconds();
+            m = m < 10 ? "0" + m : m;
+            s = s < 10 ? "0" + s : s;
+            var nowTime = h + " giờ " + m + " phút " + s + " giây";
+            if (dd < 10) dd = '0' + dd;
+            if (mm < 10) mm = '0' + mm;
+            var currentDate = day + ', ' + dd + '/' + mm + '/' + yyyy;
+            var clockEl = document.getElementById("clock");
+            if (clockEl) clockEl.innerHTML = '<span class="date"> ' + currentDate + ' - ' + nowTime + '</span>';
+            setTimeout(time, 1000);
+        }
+    </script>
+
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

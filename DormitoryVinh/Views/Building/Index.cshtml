@@ -1,0 +1,94 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Building>
+
+@{
+    ViewData["Title"] = "Danh sách Tòa nhà";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .tg-author figure {
+        width: 100%;
+        height: 250px;
+        overflow: hidden;
+        margin-bottom: 10px;
+        display: block;
+        border-radius: 8px;
+    }
+
+        .tg-author figure img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .building-badge {
+        background: #024897;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        text-transform: uppercase;
+    }
+</style>
+
+<div class="tg-innerbanner tg-haslayout tg-parallax tg-bginnerbanner" data-z-index="-100" data-parallax="scroll" data-image-src="/images/parallax/bgparallax-07.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="tg-innerbannercontent">
+                    <h1>Hệ thống Tòa nhà</h1>
+                    <ol class="tg-breadcrumb">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="tg-active">Tòa nhà</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="tg-main" class="tg-main tg-haslayout">
+    <div class="tg-authorsgrid">
+        <div class="container">
+            <div class="row">
+                <div class="tg-authors">
+                    <div class="col-xs-12">
+                        <div class="tg-sectionhead">
+                            <h2><span>Cơ sở hạ tầng KTX</span>Các tòa nhà nội trú</h2>
+                        </div>
+                    </div>
+
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var toa in Model)
+                        {
+                            <div class="col-xs-6 col-sm-4 col-md-3 col-lg-3">
+                                <div class="tg-author">
+                                    <figure>
+                                        <a asp-controller="ToaNha" asp-action="Details" asp-route-id="@toa.Id">
+                                            <img src="@(string.IsNullOrEmpty(toa.ImageUrl) ? "/images/default-building.jpg" : Url.Content("/assets/images/buildings/" + toa.ImageUrl))" alt="@toa.Name">
+                                        </a>
+                                    </figure>
+                                    <div class="tg-authorcontent">
+                                        <h2>
+                                            <a asp-controller="ToaNha" asp-action="Details" asp-route-id="@toa.Id">@toa.Name</a>
+                                        </h2>
+                                        <span class="building-badge">@toa.Rooms?.Count() Phòng hiện có</span>
+                                        <ul class="tg-socialicons">
+                                            <li><a href="javascript:void(0);"><i class="fa fa-wifi"></i></a></li>
+                                            <li><a href="javascript:void(0);"><i class="fa fa-shield"></i></a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-xs-12 text-center"><p>Chưa có dữ liệu tòa nhà.</p></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

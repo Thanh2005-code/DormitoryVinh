@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Đăng ký thành công";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5 text-center" style="min-height: 50vh;">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <i class="fa fa-check-circle" style="font-size: 100px; color: #024897;"></i>
+            <h2 class="mt-4" style="color: #024897;">Thanh Toán & Đăng Ký Thành Công!</h2>
+            <p class="lead mt-3">
+                Cảm ơn bạn đã đăng ký nội trú tại Ký Túc Xá. Hồ sơ của bạn đã được ghi nhận và đang chờ Ban Quản Lý phê duyệt.
+                Vui lòng kiểm tra email để xem hợp đồng và thông tin nhận phòng.
+            </p>
+            <div class="mt-4">
+                <a asp-controller="Account" asp-action="Profile" class="btn btn-outline-success mr-2">Xem lịch sử đăng ký</a>
+                <a asp-controller="Home" asp-action="Index" class="btn text-white" style="background-color: #024897;">Về trang chủ</a>
+            </div>
+        </div>
+    </div>
+</div>

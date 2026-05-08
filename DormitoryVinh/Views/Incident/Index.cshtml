@@ -1,0 +1,131 @@
+﻿@model DormitoryVinh.Models.Student
+@{
+    ViewData["Title"] = "Báo hỏng thiết bị";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Lấy hợp đồng đang hoạt động (Status = 2) để hiển thị thông tin phòng
+    var activeContract = Model?.Contracts?.FirstOrDefault(c => c.Status == 2);
+}
+
+<div class="tg-innerbanner tg-haslayout tg-parallax tg-bginnerbanner" data-z-index="-100" data-parallax="scroll" data-image-src="/images/parallax/bgparallax-07.jpg" style="background-color: #024897; padding: 100px 0;">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="tg-innerbannercontent text-center">
+                    <h1 style="color: white; text-transform: uppercase;">Báo cáo sự cố thiết bị</h1>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="tg-main" class="tg-main tg-haslayout">
+    <div class="container" style="margin-top: 50px; margin-bottom: 80px;">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-7 col-lg-7">
+                <div class="tg-contactus shadow-sm p-4 bg-white rounded border">
+                    <div class="tg-sectionhead mb-4">
+                        <h2 style="color: #024897;"><span>Gửi yêu cầu hỗ trợ</span>Nội dung sự cố</h2>
+                    </div>
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success"><i class="fa fa-check-circle"></i> @TempData["SuccessMessage"]</div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger"><i class="fa fa-exclamation-triangle"></i> @TempData["ErrorMessage"]</div>
+                    }
+
+                    @if (activeContract == null)
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fa fa-info-circle"></i> Bạn chưa có hợp đồng nội trú chính thức nên không thể thực hiện báo hỏng.
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="Index" method="post" class="tg-formtheme tg-formcontactus">
+                            <fieldset>
+                                <div class="form-group">
+                                    <label class="font-weight-bold">Phòng hiện tại:</label>
+                                    <input type="text" class="form-control" value="Phòng @activeContract.Room?.RoomNumber - @activeContract.Room?.Building?.Name" readonly style="background-color: #f5f5f5;" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="font-weight-bold">Nhóm sự cố <span class="text-danger">*</span></label>
+                                    <select name="subject" class="form-control" required style="height: 50px;">
+                                        <option value="" disabled selected>-- Chọn nhóm thiết bị cần sửa --</option>
+                                        <option value="Điện">Sự cố về Điện (Quạt, đèn, ổ cắm...)</option>
+                                        <option value="Nước">Sự cố về Nước (Vòi sen, bồn cầu, tắc cống...)</option>
+                                        <option value="Nội thất">Nội thất (Giường, bàn, cửa, khóa...)</option>
+                                        <option value="Internet">Mạng / Internet</option>
+                                        <option value="Khác">Vấn đề khác...</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="font-weight-bold">Tiêu đề ngắn gọn <span class="text-danger">*</span></label>
+                                    <input type="text" name="title" class="form-control" placeholder="Ví dụ: Cháy bóng đèn tuýp" required />
+                                </div>
+
+                                <div class="form-group tg-hastextarea">
+                                    <label class="font-weight-bold">Mô tả chi tiết <span class="text-danger">*</span></label>
+                                    <textarea name="description" class="form-control" placeholder="Mô tả cụ thể tình trạng..." rows="5" required></textarea>
+                                </div>
+
+                                <div class="form-group mb-0">
+                                    <button type="submit" class="tg-btn tg-active w-100" style="background-color: #d9534f; color: white; border: none;">GỬI YÊU CẦU SỬA CHỮA</button>
+                                </div>
+                            </fieldset>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <div class="col-xs-12 col-sm-12 col-md-5 col-lg-5">
+                <div class="p-4 bg-light rounded border shadow-sm">
+                    <h4 class="font-weight-bold mb-3" style="color: #024897;"><i class="fa fa-history"></i> Lịch sử báo hỏng</h4>
+                    <div style="max-height: 500px; overflow-y: auto;">
+                        @if (Model.Incidents != null && Model.Incidents.Any())
+                        {
+                            @foreach (var item in Model.Incidents)
+                            {
+                                <div class="card mb-3 border-left-primary shadow-sm" style="border-left: 5px solid @(item.Status == 3 ? "#28a745" : (item.Status == 2 ? "#ffc107" : "#024897"));">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex justify-content-between">
+                                            <strong class="text-primary">[@item.Subject]</strong>
+                                            <small class="text-muted">@item.CreatedDate.ToString("dd/MM/yyyy HH:mm")</small>
+                                        </div>
+                                        <div class="font-weight-bold my-1">@item.Title</div>
+                                        <div class="small text-truncate">@item.Description</div>
+                                        <div class="mt-2">
+                                            @if (item.Status == 1)
+                                            {
+                                                <span class="badge badge-secondary">Chờ tiếp nhận</span>
+                                            }
+                                            else if (item.Status == 2)
+                                            {
+
+                                                <span class="badge badge-warning text-dark">Đang xử lý</span>
+                                            }
+                                            else if (item.Status == 3)
+                                            {
+
+                                                <span class="badge badge-success">Đã hoàn thành</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p class="text-muted">Bạn chưa gửi yêu cầu báo hỏng nào.</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

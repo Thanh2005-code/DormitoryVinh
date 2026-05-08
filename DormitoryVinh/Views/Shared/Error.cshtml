@@ -1,0 +1,53 @@
+﻿@model DormitoryVinh.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Lỗi Hệ Thống";
+}
+
+<div class="container mt-5 pt-5 text-center" style="min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+    <div class="row w-100 justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="tile shadow border-0" style="border-radius: 8px; border-top: 5px solid #C10017 !important; background-color: #fff; padding: 2rem;">
+
+                <i class="fa fa-exclamation-triangle mb-3" style="color: #C10017; font-size: 5rem;"></i>
+                <h2 class="font-weight-bold" style="color: #C10017;">Ối! Đã xảy ra lỗi hệ thống.</h2>
+                <h6 class="text-muted mb-4 line-height-base">
+                    Chúng tôi vô cùng xin lỗi vì sự cố này. Yêu cầu của bạn tạm thời không thể hoàn thành. Hãy thử lại sau ít phút nhé!
+                </h6>
+
+                @if (Model.ShowRequestId)
+                {
+                    <div class="alert alert-secondary d-inline-block text-left mb-4" style="border-radius: 8px;">
+                        <p class="mb-1">
+                            <i class="fa fa-bug"></i> <strong>Mã lỗi (Request ID):</strong> <code class="text-danger">@Model.RequestId</code>
+                        </p>
+                        <small class="text-muted d-block">
+                            * Vui lòng chụp màn hình hoặc gửi mã này cho ban quản trị để được hỗ trợ nhanh nhất.
+                        </small>
+                    </div>
+                }
+
+                <hr class="my-4" style="border-color: #eee;">
+
+                <div class="text-left bg-light p-3 rounded mb-4" style="border-left: 4px solid #024897;">
+                    <h6 style="color: #024897; font-weight: bold;"><i class="fa fa-cogs"></i> Dành cho Nhà phát triển (Dev Mode)</h6>
+                    <p class="small text-muted mb-1">
+                        Việc chuyển sang môi trường <strong>Development</strong> sẽ hiển thị chi tiết (Stack Trace) về lỗi này.
+                    </p>
+                    <p class="small text-muted mb-0">
+                        <strong>Lưu ý:</strong> Không bật môi trường này khi chạy thực tế (Deploy) để tránh lộ dữ liệu nhạy cảm. Để gỡ lỗi, hãy thiết lập biến <strong>ASPNETCORE_ENVIRONMENT</strong> thành <strong>Development</strong>.
+                    </p>
+                </div>
+
+                <div class="mt-2">
+                    <a href="javascript:history.back()" class="btn btn-light border shadow-sm mr-2 px-4 py-2">
+                        <i class="fa fa-arrow-left"></i> Quay lại
+                    </a>
+                    <a href="/" class="btn text-white shadow-sm px-4 py-2" style="background-color: #024897;">
+                        <i class="fa fa-home"></i> Về Trang chủ
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

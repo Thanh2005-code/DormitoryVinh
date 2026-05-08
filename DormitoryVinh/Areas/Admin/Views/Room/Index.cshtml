@@ -1,0 +1,160 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Room>
+@Html.AntiForgeryToken()
+
+@{
+    ViewData["Title"] = "Quản lý Phòng KTX";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb side">
+            <li class="breadcrumb-item"><a href="/Admin/Home"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item active"><a href="#"><b>Danh sách Phòng KTX</b></a></li>
+        </ul>
+        <div id="clock" class="font-weight-bold" style="color: #024897;"></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <div class="tile-body">
+
+                    <div class="row element-button mb-3">
+                        <div class="col-sm-12">
+                            <a class="btn btn-add btn-sm" asp-area="Admin" asp-controller="Room" asp-action="Create" title="Thêm Phòng mới" style="background-color: #024897; color: white;">
+                                <i class="fa fa-plus"></i> Khởi tạo Phòng mới
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered text-center align-middle" id="sampleTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th width="60">ID</th>
+                                    <th width="100">Hình ảnh</th>
+                                    <th>Số phòng</th>
+                                    <th>Tòa nhà</th>
+                                    <th>Tình trạng (Lấp đầy)</th>
+                                    <th>Đơn giá/Tháng</th>
+                                    <th>Trạng thái</th>
+                                    <th width="120">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var room in Model)
+                                    {
+                                        <tr>
+                                            <td class="align-middle text-muted">@room.Id</td>
+
+                                            <td class="align-middle">
+                                                <img src="@(string.IsNullOrEmpty(room.ImageUrl) ? "/images/default-room.png" : "/assets/images/rooms/" + room.ImageUrl)"
+                                                     alt="Phòng @room.RoomNumber"
+                                                     class="img-thumbnail"
+                                                     style="width: 80px; height: 60px; object-fit: cover; border-radius: 4px;"
+                                                     onerror="this.src='/images/default-room.png';" />
+                                            </td>
+
+                                            <td class="align-middle font-weight-bold text-dark" style="font-size: 16px;">
+                                                Phòng @room.RoomNumber
+                                            </td>
+
+                                            <td class="align-middle text-primary font-weight-bold">
+                                                @(room.Building?.Name ?? "N/A")
+                                            </td>
+
+                                            <td class="align-middle">
+                                                @if (room.CurrentOccupancy >= room.Capacity)
+                                                {
+                                                    <span class="badge bg-danger text-white px-2 py-1"><i class="fa fa-users"></i> Đã đầy (@room.CurrentOccupancy/@room.Capacity)</span>
+                                                }
+                                                else if (room.CurrentOccupancy > 0)
+                                                {
+                                                    <span class="badge bg-info text-white px-2 py-1"><i class="fa fa-user"></i> Đang ở (@room.CurrentOccupancy/@room.Capacity)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-light text-dark border px-2 py-1">Phòng trống (0/@room.Capacity)</span>
+                                                }
+                                            </td>
+
+                                            <td class="align-middle font-weight-bold text-danger">
+                                                @string.Format("{0:N0} đ", room.Price)
+                                            </td>
+
+                                            <td class="align-middle">
+                                                @if (room.IsActive == true)
+                                                {
+                                                    <span class="badge px-2 py-1 text-white" style="background-color: #024897;"><i class="fa fa-check-circle"></i> Đang hoạt động</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary px-2 py-1 text-white"><i class="fa fa-lock"></i> Đang khóa</span>
+                                                }
+                                            </td>
+
+                                            <td class="align-middle">
+                                                <a class="btn btn-outline-primary btn-sm edit" asp-action="Edit" asp-route-id="@room.Id" title="Cập nhật thông tin">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+
+                                                <button type="button" class="btn @(room.IsActive == true ? "btn-outline-warning" : "btn-outline-success") btn-sm"
+                                                        onclick="toggleRoomStatus(@room.Id, '@room.RoomNumber')"
+                                                        title="@(room.IsActive == true ? "Khóa phòng" : "Mở phòng")">
+                                                    <i class="fa @(room.IsActive == true ? "fa-lock" : "fa-unlock")"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="8" class="text-muted py-4">Chưa có phòng KTX nào trong hệ thống.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        // --- HÀM AJAX KHÓA / MỞ KHÓA PHÒNG ---
+        function toggleRoomStatus(id, roomNumber) {
+            if (confirm('Bạn có chắc chắn muốn thay đổi trạng thái hoạt động của Phòng [' + roomNumber + '] không?')) {
+
+                // Lấy Token chống CSRF để bảo mật
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                $.ajax({
+                    // ĐÃ FIX LỖI 404: Trỏ đúng về RoomController
+                    url: '/Admin/Room/ToggleStatus',
+                    type: 'POST',
+                    data: {
+                        id: id,
+                        __RequestVerificationToken: token
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message);
+                            location.reload();
+                        } else {
+                            alert('Không thể thực hiện: ' + res.message);
+                        }
+                    },
+                    error: function () {
+                        alert('Đã xảy ra lỗi kết nối với máy chủ!');
+                    }
+                });
+            }
+        }
+    </script>
+}

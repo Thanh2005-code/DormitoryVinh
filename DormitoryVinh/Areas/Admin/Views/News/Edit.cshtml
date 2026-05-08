@@ -1,0 +1,143 @@
+﻿@model DormitoryVinh.Models.News
+
+@{
+    ViewData["Title"] = "Chỉnh sửa Thông báo";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb side">
+            <li class="breadcrumb-item"><a asp-action="Index"><i class="fa fa-bullhorn"></i> Quản lý Thông báo</a></li>
+            <li class="breadcrumb-item active"><b>Chỉnh sửa bài viết</b></li>
+        </ul>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-11">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <h3 class="tile-title mb-4 border-bottom pb-3" style="color: #024897;">
+                    <i class="fa fa-edit"></i> Cập nhật Thông báo / Tin tức KTX
+                </h3>
+
+                <div class="tile-body">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="ImageUrl" />
+                        <input type="hidden" asp-for="CreatedDate" />
+
+                        <div class="row">
+                            <div class="col-md-8 border-right pr-4">
+                                <div class="form-group mb-4">
+                                    <label class="font-weight-bold">Tiêu đề thông báo <span class="text-danger">*</span></label>
+                                    <input asp-for="Title" class="form-control form-control-lg" required />
+                                    <span asp-validation-for="Title" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-4">
+                                    <label class="font-weight-bold">Mô tả ngắn (Trích dẫn) <span class="text-danger">*</span></label>
+                                    <textarea asp-for="ShortDescription" class="form-control" rows="3" required></textarea>
+                                    <span asp-validation-for="ShortDescription" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label class="font-weight-bold">Nội dung chi tiết <span class="text-danger">*</span></label>
+                                    <textarea asp-for="ContentDetail" id="ContentDetail" class="form-control"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 pl-4">
+                                <div class="form-group mb-4 text-center">
+                                    <label class="font-weight-bold d-block text-left mb-2">Ảnh minh họa / Banner</label>
+                                    <div class="mb-3">
+                                        <img id="previewImg"
+                                             src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/default-news.png" : "/assets/images/news/" + Model.ImageUrl)"
+                                             alt="Ảnh hiện tại"
+                                             class="img-fluid rounded border shadow-sm"
+                                             style="max-height: 180px; object-fit: cover;"
+                                             onerror="this.src='/images/default-news.png';" />
+                                    </div>
+                                    <div class="custom-file text-left">
+                                        <input type="file" name="imageFile" class="custom-file-input" id="customFile" accept="image/*" onchange="previewImage(this)">
+                                        <label class="custom-file-label" for="customFile">Đổi ảnh khác...</label>
+                                    </div>
+                                    <small class="text-muted d-block mt-2 text-left">Bỏ trống nếu không muốn đổi ảnh.</small>
+                                </div>
+
+                                <div class="form-group mb-3 bg-light p-3 rounded border">
+                                    <label class="font-weight-bold d-block mb-3 border-bottom pb-2">Tùy chọn xuất bản</label>
+
+                                    <div class="custom-control custom-switch mb-3">
+                                        <input type="checkbox" class="custom-control-input" id="IsFeaturedSwitch" asp-for="IsFeatured">
+                                        <label class="custom-control-label font-weight-bold text-danger" for="IsFeaturedSwitch">
+                                            <i class="fa fa-star"></i> Đánh dấu Quan trọng (Ghim)
+                                        </label>
+                                    </div>
+
+                                    <div class="custom-control custom-switch mb-3">
+                                        <input type="checkbox" class="custom-control-input" id="IsActiveSwitch" asp-for="IsActive">
+                                        <label class="custom-control-label font-weight-bold" style="color: #024897;" for="IsActiveSwitch">
+                                            <i class="fa fa-globe"></i> Xuất bản (Đang hiển thị)
+                                        </label>
+                                    </div>
+
+                                    <hr>
+                                    <div class="mt-2 text-muted small">
+                                        <b>Ngày tạo gốc:</b> @(Model.CreatedDate?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="mt-4 mb-4" />
+
+                        <div class="form-group text-right mb-0">
+                            <a class="btn btn-light border mr-2" asp-action="Index">
+                                <i class="fa fa-times-circle"></i> Hủy & Quay lại
+                            </a>
+                            <button class="btn text-white px-4" type="submit" style="background-color: #024897; border-color: #024897;">
+                                <i class="fa fa-save"></i> Cập nhật bài viết
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        if (typeof CKEDITOR !== 'undefined') {
+            CKEDITOR.replace('ContentDetail', {
+                height: 350,
+                toolbar: [
+                    ['Bold', 'Italic', 'Underline', 'Strike', '-', 'RemoveFormat'],
+                    ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent'],
+                    ['JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'],
+                    ['Link', 'Unlink'],
+                    ['Format', 'Font', 'FontSize'],
+                    ['TextColor', 'BGColor']
+                ]
+            });
+        }
+
+        // Script xem trước ảnh khi Admin chọn file mới
+        function previewImage(input) {
+            var fileName = $(input).val().split('\\').pop();
+            if(fileName){
+                $(input).next('.custom-file-label').html(fileName);
+            }
+
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#previewImg').attr('src', e.target.result);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

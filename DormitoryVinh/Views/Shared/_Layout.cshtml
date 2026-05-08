@@ -1,0 +1,401 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+<!doctype html>
+<html class="no-js" lang="vi">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>@ViewData["Title"] - Hệ thống Quản lý KTXVinh</title>
+    <meta name="description" content="Ký túc xá Đại học Vinh">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" href="~/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/assets/css/normalize.css">
+    <link rel="stylesheet" href="~/assets/css/font-awesome.min.css">
+    <link rel="stylesheet" href="~/assets/css/icomoon.css">
+    <link rel="stylesheet" href="~/assets/css/jquery-ui.css">
+    <link rel="stylesheet" href="~/assets/css/owl.carousel.css">
+    <link rel="stylesheet" href="~/assets/css/transitions.css">
+    <link rel="stylesheet" href="~/assets/css/main.css">
+    <link rel="stylesheet" href="~/assets/css/color.css">
+    <link rel="stylesheet" href="~/assets/css/responsive.css">
+    <script src="~/assets/js/vendor/modernizr-2.8.3-respond-1.4.2.min.js"></script>
+
+    <style>
+        /* ==================== CẤU TRÚC CHATBOT ==================== */
+        #chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .chat-toggle-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #024897;
+            color: #FFFFFF;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            font-size: 16px;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            width: 350px;
+            height: 450px;
+            background: #FFFFFF;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px) scale(0.95);
+            transition: all 0.3s ease-in-out;
+        }
+
+            .chat-container.open {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0) scale(1);
+            }
+
+        .chat-header {
+            background-color: #024897;
+            color: #FFFFFF;
+            padding: 12px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-close-btn {
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+
+        .message-bubble {
+            padding: 8px 12px;
+            border-radius: 15px;
+            display: inline-block;
+            max-width: 85%;
+        }
+
+        .bot-message {
+            text-align: left;
+            margin-bottom: 10px;
+        }
+
+        .user-message {
+            text-align: right;
+            margin-bottom: 10px;
+        }
+
+        .bot-bubble {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .user-bubble {
+            background: #024897;
+            color: white;
+        }
+
+        .chat-input-area {
+            padding: 12px;
+            border-top: 1px solid #eee;
+            display: flex;
+            background: #FFFFFF;
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+
+        .user-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+        }
+
+        .send-btn {
+            margin-left: 10px;
+            padding: 10px 20px;
+            background: #024897;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        body, #tg-wrapper, .tg-main {
+            background-color: #EBF5FB !important; /* Đây là mã màu xanh pastel */
+        }
+
+        /* Ép các khu vực đang bị nền trắng chuyển sang trong suốt để lộ màu nền pastel ra */
+        .bg-light {
+            background-color: transparent !important;
+        }
+    </style>
+</head>
+<body class="tg-home tg-homeone">
+
+    <div id="tg-wrapper" class="tg-wrapper tg-haslayout">
+        <header id="tg-header" class="tg-header tg-haslayout">
+            <div class="tg-topbar">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                            <ul class="tg-addnav">
+                                <li>
+                                    <a asp-controller="Contact" asp-action="Index">
+                                        <i class="icon-envelope"></i>
+                                        <em>Liên hệ BQL</em>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="javascript:void(0);">
+                                        <i class="icon-question-circle"></i>
+                                        <em>Hỗ trợ</em>
+                                    </a>
+                                </li>
+                            </ul>
+
+                            <div class="tg-userlogin">
+                                @{
+                                    var userId = HttpContextAccessor.HttpContext.Session.GetInt32("UserId");
+                                    var userName = HttpContextAccessor.HttpContext.Session.GetString("UserName") ?? "Khách";
+                                    var avatar = HttpContextAccessor.HttpContext.Session.GetString("Avatar");
+                                    if (string.IsNullOrEmpty(avatar)) { avatar = "default-avatar.png"; }
+                                }
+
+                                @if (userId != null)
+                                {
+                                    <div class="dropdown tg-themedropdown">
+                                        <a href="javascript:void(0);" id="tg-user-menu" class="tg-btnthemedropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; border:none; background: transparent;">
+                                            <img src="~/assets/images/users/@avatar" onerror="this.src='/images/default-avatar.png';" style="width: 35px; height: 35px; border-radius: 50%; object-fit: cover;">
+                                            <span>Hi, @userName</span>
+                                        </a>
+
+                                        <ul class="dropdown-menu tg-themedropdownmenu" aria-labelledby="tg-user-menu" style="min-width: 230px; list-style: none; padding: 0; margin: 0; border-radius: 5px; overflow: hidden;">
+                                            <li style="border-bottom: 1px solid #eeeeee;">
+                                                <a asp-controller="Account" asp-action="Profile" style="display: block; padding: 10px 15px; color: #333;">
+                                                    <i class="fa fa-user" style="margin-right: 10px; color: #024897;"></i> Hồ sơ sinh viên
+                                                </a>
+                                            </li>
+                                            <li style="border-bottom: 1px solid #eeeeee;">
+                                                <a asp-controller="HopDong" asp-action="History" style="display: block; padding: 10px 15px; color: #333;">
+                                                    <i class="fa fa-file-text-o" style="margin-right: 10px; color: #024897;"></i> Lịch sử thuê phòng
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a asp-controller="Access" asp-action="Logout" style="display: block; padding: 10px 15px; color: #ff5252;">
+                                                    <i class="fa fa-sign-out" style="margin-right: 10px;"></i> Đăng xuất
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <a asp-controller="Access" asp-action="Login" class="tg-btn tg-btnstyletwo" style="padding: 0 15px; height: 36px; line-height: 36px;">
+                                        Đăng nhập
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tg-middlecontainer">
+                <div class="container">
+                    <div class="row" style="display: flex; align-items: center; flex-wrap: wrap;">
+
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3">
+                            <strong class="tg-logo">
+                                <a asp-controller="Home" asp-action="Index" title="Trang chủ Ký Túc Xá Đại học Vinh" style="display: inline-block; margin-top: -15px; margin-bottom: -20px;">
+                                    <img src="~/assets/images/logo.png" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,0.1);" alt="Logo KTX Vinh" />
+                                </a>
+                            </strong>
+                        </div>
+
+                        <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6">
+                            <div class="tg-searchbox" style="width: 100%; margin: 0;">
+                                <form asp-controller="Phong" asp-action="Search" method="get" class="tg-formtheme tg-formsearch">
+                                    <fieldset>
+                                        <input type="text" name="keyword" class="typeahead form-control" placeholder="Tìm kiếm số phòng, tên tòa nhà..." required>
+                                        <button type="submit" style="background-color: #024897;"><i class="icon-magnifier"></i></button>
+                                    </fieldset>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3">
+                            <div class="tg-wishlistandcart" style="float: right;">
+                                @await Component.InvokeAsync("MiniFavoriteRoom")
+
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="tg-navigationarea">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                            <nav id="tg-nav" class="tg-nav">
+                                <div id="tg-navigation" class="collapse navbar-collapse tg-navigation">
+                                    <ul>
+                                        @await Component.InvokeAsync("MenuTop")
+                                    </ul>
+                                </div>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        @RenderBody()
+
+        @await Html.PartialAsync("_Footer")
+    </div>
+
+    <div id="chat-widget">
+        <button id="chat-toggle-btn" class="chat-toggle-btn" onclick="toggleChat()">
+            <i class="fa fa-comments"></i> Chat
+        </button>
+
+        <div id="chat-container" class="chat-container">
+            <div class="chat-header">
+                <span>Hỗ trợ KTXVinh</span>
+                <span onclick="toggleChat()" class="chat-close-btn">×</span>
+            </div>
+            <div id="chat-messages" class="chat-messages">
+                <div class="bot-message">
+                    <span class="message-bubble bot-bubble">Xin chào! Bạn cần Ban Quản Lý KTX hỗ trợ gì không?</span>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="user-input" placeholder="Nhập câu hỏi..." class="user-input">
+                <button onclick="sendMessage()" class="send-btn">Gửi</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/assets/js/vendor/jquery-library.js"></script>
+    <script src="~/assets/js/vendor/bootstrap.min.js"></script>
+    <script src="~/assets/js/owl.carousel.min.js"></script>
+    <script src="~/assets/js/main.js?v=1"></script>
+
+    <script>
+        // --- LOGIC CHATBOT KTX ---
+        function toggleChat() {
+            var chatBox = document.getElementById("chat-container");
+            var isOpen = chatBox.classList.toggle("open");
+            if (isOpen) {
+                var chatArea = document.getElementById("chat-messages");
+                chatArea.scrollTop = chatArea.scrollHeight;
+                document.getElementById("user-input").focus();
+            }
+        }
+
+        async function sendMessage() {
+            var input = document.getElementById("user-input");
+            var sendBtn = document.querySelector(".send-btn");
+            var message = input.value;
+            if (!message.trim()) return;
+
+            input.disabled = true;
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
+
+            var chatArea = document.getElementById("chat-messages");
+            chatArea.innerHTML += `<div class="user-message"><span class="message-bubble user-bubble">${message}</span></div>`;
+            input.value = "";
+
+            var loadingId = "loading-" + Date.now();
+            chatArea.innerHTML += `<div id="${loadingId}" class="bot-message"><span style="font-style: italic; color: #888;">BQL đang gõ...</span></div>`;
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chatbot/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: message })
+                });
+                const data = await response.json();
+                if(document.getElementById(loadingId)) document.getElementById(loadingId).remove();
+
+                if (data.error) {
+                    chatArea.innerHTML += `<div class="bot-message"><span class="message-bubble" style="background: #ffe6e6; color: #cc0000;">⚠️ ${data.error}</span></div>`;
+                } else {
+                    var formattedAnswer = data.answer.replace(/\n/g, "<br>");
+                    chatArea.innerHTML += `<div class="bot-message"><span class="message-bubble bot-bubble">${formattedAnswer}</span></div>`;
+                }
+            } catch (error) {
+                if(document.getElementById(loadingId)) document.getElementById(loadingId).remove();
+                chatArea.innerHTML += `<div class="bot-message"><span style="color: red;">❌ Lỗi kết nối!</span></div>`;
+            } finally {
+                input.disabled = false;
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = "Gửi";
+                input.focus();
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+        }
+
+        document.getElementById("user-input").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") { event.preventDefault(); sendMessage(); }
+        });
+
+        // --- XỬ LÝ LƯU PHÒNG QUAN TÂM (WISHLIST MỚI) ---
+        function themVaoYeuThich(phongId) {
+            $.ajax({
+                url: '/PhongYeuThich/ToggleYeuThich', // Controller xử lý của bạn
+                type: 'POST',
+                data: { phongId: phongId },
+                success: function (res) {
+                    if (res.status) {
+                        $("#wishlistCount").text(res.newCount);
+                        // Reload component nếu cần
+                        alert("Thao tác thành công!");
+                    } else {
+                        alert(res.message);
+                    }
+                },
+                error: function () {
+                    alert("Lỗi kết nối server!");
+                }
+            });
+        }
+
+        function xoaPhongYeuThich(id) {
+            themVaoYeuThich(id); // Có thể dùng chung hàm Toggle nếu Backend viết chuẩn
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,165 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Room>
+
+@{
+    ViewData["Title"] = "Danh sách Phòng Ký Túc Xá";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .room-cover-img {
+        width: 100%;
+        height: 250px !important;
+        object-fit: cover;
+        border-radius: 4px 4px 0 0;
+    }
+
+    .tg-postbook {
+        border-radius: 4px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+
+        .tg-postbook:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+    .room-status {
+        position: absolute;
+        top: 10px;
+        left: 0px;
+        z-index: 10;
+    }
+
+    .status-badge {
+        color: #fff;
+        padding: 5px 15px;
+        font-size: 12px;
+        font-weight: bold;
+        border-top-right-radius: 20px;
+        border-bottom-right-radius: 20px;
+        text-transform: uppercase;
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .status-available {
+        background-color: #024897;
+    }
+
+    .status-full {
+        background-color: #dc3545;
+    }
+</style>
+
+<div class="tg-innerbanner tg-haslayout tg-parallax tg-bginnerbanner" data-z-index="-100" data-parallax="scroll" data-image-src="/images/parallax/bgparallax-07.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                <div class="tg-innerbannercontent">
+                    <h1>Tra cứu phòng trống</h1>
+                    <ol class="tg-breadcrumb">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="tg-active">Danh sách phòng</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="tg-main" class="tg-main tg-haslayout">
+    <div class="tg-sectionspace tg-haslayout">
+        <div class="container">
+            <div class="row">
+
+                @* <div class="col-xs-12 col-sm-4 col-md-4 col-lg-3">
+                    @await Component.InvokeAsync("KhuVucSidebar")
+                </div> *@
+
+                <div id="tg-content" class="tg-content col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <div class="tg-products">
+                        <div class="tg-productgrid row">
+
+                            @if (Model != null && Model.Any())
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mb-4">
+                                        <div class="tg-postbook">
+                                            <figure class="tg-featureimg mb-0">
+                                                <div class="tg-bookimg">
+                                                    <a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id">
+                                                        <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default-room.jpg" : Url.Content("~/assets/images/rooms/" + item.ImageUrl))" alt="Phòng @item.RoomNumber" class="room-cover-img" />
+                                                    </a>
+                                                </div>
+
+                                                <a class="tg-btnaddtowishlist" href="javascript:void(0);" onclick="themVaoYeuThich(@item.Id)">
+                                                    <i class="icon-heart"></i>
+                                                    <span>Quan tâm</span>
+                                                </a>
+
+                                                <div class="room-status">
+                                                    @if (item.CurrentOccupancy < item.Capacity)
+                                                    {
+                                                        <span class="status-badge status-available">Còn trống @(item.Capacity - item.CurrentOccupancy) giường</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="status-badge status-full">Đã kín chỗ</span>
+                                                    }
+                                                </div>
+                                            </figure>
+
+                                            <div class="tg-postbookcontent p-3 border border-top-0" style="background: #fff; border-radius: 0 0 4px 4px;">
+                                                <ul class="tg-DormitoryVinhcategories mb-2">
+                                                    <li>
+                                                        <a asp-controller="Phong" asp-action="TheoToaNha" asp-route-id="@item.Id" class="text-muted">
+                                                            <i class="fa fa-building-o"></i> @item.Building?.Name
+                                                        </a>
+                                                    </li>
+                                                </ul>
+
+                                                <div class="tg-booktitle mb-2">
+                                                    <h3 class="font-weight-bold" style="font-size: 18px;">
+                                                        <a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id" style="color: #333;">
+                                                            Phòng @item.RoomNumber
+                                                        </a>
+                                                    </h3>
+                                                </div>
+
+                                                <div class="room-info mb-3 text-muted small">
+                                                    <div class="mb-1"><i class="fa fa-users text-info"></i> Sức chứa: @item.Capacity sinh viên</div>
+                                                    <div><i class="fa fa-user-circle text-success"></i> Đang ở: @item.CurrentOccupancy sinh viên</div>
+                                                </div>
+
+                                                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                                                    <span class="tg-bookprice" style="margin: 0;">
+                                                        <ins style="color: #d9534f; font-weight: bold; text-decoration: none; font-size: 16px;">
+                                                            @item.Price.ToString("N0") ₫ <span class="text-muted small" style="font-weight: normal;">/ tháng</span>
+                                                        </ins>
+                                                    </span>
+                                                </div>
+
+                                                <a class="tg-btn tg-btnstyletwo w-100 mt-3 text-center" asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id" style="display: block;">
+                                                    <i class="fa fa-eye"></i>
+                                                    <em>Xem chi tiết</em>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="col-xs-12 text-center py-5">
+                                    <i class="fa fa-search fa-4x text-muted mb-3"></i>
+                                    <h4>Không tìm thấy phòng nào phù hợp.</h4>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

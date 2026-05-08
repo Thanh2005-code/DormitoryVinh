@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ - Hệ thống Quản lý Ký Túc Xá";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    /* Giảm khoảng cách trên dưới của mỗi khối (từ 100px xuống 30px) */
+    .tg-sectionspace {
+        padding: 40px 0 !important;
+    }
+
+    /* Giảm khoảng cách từ Tiêu đề xuống Nội dung */
+    .tg-sectionhead {
+        margin-bottom: 25px !important;
+        padding-bottom: 0 !important;
+    }
+
+        /* Bỏ viền gạch dưới dư thừa của tiêu đề nếu có */
+        .tg-sectionhead:before, .tg-sectionhead:after {
+            display: none !important;
+        }
+</style>
+
+<div class="tg-innerbanner tg-haslayout tg-parallax tg-bginnerbanner" data-z-index="-100" data-appear-top-offset="600" data-parallax="scroll" data-image-src="/images/parallax/bgparallax-07.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                <div class="tg-innerbannercontent text-center">
+                    <h1 style="font-size: 48px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">CHÀO MỪNG TÂN SINH VIÊN</h1>
+                    <p style="color: #024897; font-size: 18px; margin-top: 15px;">Môi trường sống an toàn - Tiện nghi - Hiện đại</p>
+                    <a asp-controller="Phong" asp-action="Index" class="tg-btn tg-active mt-4" style="background-color: #024897; border-color: #024897; padding: 0 40px;">
+                        TÌM PHÒNG NGAY
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="tg-main" class="tg-main tg-haslayout">
+
+    @await Component.InvokeAsync("CollectionCount")
+
+    <section class="tg-sectionspace tg-haslayout bg-light">
+        <div class="container">
+            <div class="tg-sectionhead text-center">
+                <h2><span>Trải nghiệm cao cấp</span>Phòng Dịch Vụ Nổi Bật</h2>
+            </div>
+            <div class="row">
+                <div class="col-xs-12">
+                    @await Component.InvokeAsync("UtilitiesRoom")
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tg-sectionspace tg-haslayout">
+        <div class="container">
+            <div class="tg-sectionhead text-center">
+                <h2><span>Không gian gắn kết</span>Phòng Phổ Biến / Ở Ghép</h2>
+                <a class="tg-btn" asp-controller="Phong" asp-action="Index" style="margin-top: 10px;">Xem toàn bộ</a>
+            </div>
+            <div class="row">
+                <div class="col-xs-12">
+                    @await Component.InvokeAsync("CommonRoom")
+                </div>
+            </div>
+        </div>
+    </section>
+
+                @await Component.InvokeAsync("EmptyRoom")
+ 
+    <section class="tg-sectionspace tg-haslayout">
+        <div class="container">
+            <div class="tg-sectionhead text-center mb-5">
+                <h2><span>Cập nhật mới nhất</span>Tin tức & Thông báo</h2>
+            </div>
+            <div class="row">
+                @await Component.InvokeAsync("Lastest")
+            </div>
+        </div>
+    </section>
+
+    <section class="tg-sectionspace tg-haslayout bg-light" style="padding-bottom: 60px;">
+        <div class="container">
+            <div class="tg-sectionhead text-center mb-5">
+                <h2><span>Góc chia sẻ</span>Ý kiến Sinh viên</h2>
+            </div>
+            <div class="row">
+                @await Component.InvokeAsync("Testimonials")
+            </div>
+        </div>
+    </section>
+
+    <section class="tg-parallax tg-bgcalltoaction tg-haslayout" data-z-index="-100" data-appear-top-offset="600" data-parallax="scroll" data-image-src="/assets/images/parallax/bgparallax-06.jpg">
+        <div class="tg-sectionspace tg-haslayout" style="background: #024897; padding: 80px 0;">
+            <div class="container">
+                <div class="row">
+                    <div class="col-xs-12 text-center">
+                        <div class="tg-calltoaction">
+                            <h2 style="color: white; font-weight: bold;">HỖ TRỢ LÀM THỦ TỤC TRỰC TUYẾN</h2>
+                            <h3 style="color: white; margin-bottom: 30px;">Đăng ký nhanh chóng - Không cần đến văn phòng - Giữ chỗ ngay lập tức!</h3>
+                            <a class="tg-btn" asp-controller="Access" asp-action="Register" style="background: white; color: #024897; font-weight: bold; border: none;">
+                                TẠO TÀI KHOẢN NỘI TRÚ
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>

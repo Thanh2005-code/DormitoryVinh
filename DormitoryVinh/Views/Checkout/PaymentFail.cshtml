@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Giao dịch thất bại";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5 text-center" style="min-height: 50vh;">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <i class="fa fa-times-circle" style="font-size: 100px; color: #dc3545;"></i>
+            <h2 class="mt-4 text-danger">Thanh toán thất bại hoặc đã bị hủy!</h2>
+            <p class="lead mt-3">
+                Đã có lỗi xảy ra trong quá trình kết nối với cổng thanh toán, hoặc bạn đã chủ động hủy giao dịch.
+                Chỗ ở của bạn hiện chưa được giữ chỗ.
+            </p>
+            <div class="mt-4">
+                <a asp-controller="Phong" asp-action="Index" class="btn btn-outline-danger mr-2">Thử chọn phòng lại</a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Về trang chủ</a>
+            </div>
+        </div>
+    </div>
+</div>

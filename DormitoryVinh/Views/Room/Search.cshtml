@@ -1,0 +1,80 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Room>
+
+@{
+    ViewData["Title"] = "Kết quả tìm kiếm phòng: " + ViewBag.Keyword;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .room-cover-img {
+        width: 100%;
+        height: 220px !important;
+        object-fit: cover;
+        border-radius: 4px 4px 0 0;
+    }
+</style>
+
+<div class="tg-innerbanner tg-haslayout tg-parallax tg-bginnerbanner" data-z-index="-100" data-parallax="scroll" data-image-src="/images/parallax/bgparallax-07.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="tg-innerbannercontent">
+                    <h1>Kết quả tìm kiếm</h1>
+                    <ol class="tg-breadcrumb">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="tg-active">Tìm kiếm</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5" style="margin-top: 30px; margin-bottom: 50px;">
+    <div class="row mb-4 border-bottom pb-3">
+        <div class="col-12">
+            <h3>Kết quả tìm kiếm phòng cho từ khóa: <span class="text-success font-weight-bold">"@ViewBag.Keyword"</span></h3>
+            <p class="text-muted">Hệ thống tìm thấy <strong>@(Model?.Count() ?? 0)</strong> phòng phù hợp.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-xs-12 col-sm-6 col-md-4 col-lg-3 mb-4">
+                    <div class="card shadow-sm border-0 h-100 tg-postbook transition-hover">
+                        <figure class="m-0 position-relative">
+                            <a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id">
+                                <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default-room.jpg" : Url.Content("~/assets/images/rooms/" + item.ImageUrl))" class="room-cover-img" alt="Phòng @item.RoomNumber">
+                            </a>
+                            @if (item.CurrentOccupancy < item.Capacity)
+                            {
+                                <span class="badge badge-success position-absolute" style="top: 10px; left: 10px; font-size: 12px; padding: 6px 12px; background-color: #024897;">Còn trống</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-danger position-absolute" style="top: 10px; left: 10px; font-size: 12px; padding: 6px 12px;">Đã kín</span>
+                            }
+                        </figure>
+                        <div class="card-body text-center p-3">
+                            <p class="text-muted small mb-1"><i class="fa fa-building-o"></i> Tòa nhà @item.Building?.Name</p>
+                            <h4 class="font-weight-bold mb-2"><a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id" class="text-dark">Phòng @item.RoomNumber</a></h4>
+                            <p class="text-danger font-weight-bold mb-3" style="font-size: 18px;">@item.Price.ToString("N0") ₫ <small class="text-muted">/Tháng</small></p>
+                            <a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-success btn-block">Xem chi tiết</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5 my-5">
+                <i class="fa fa-search fa-5x text-muted mb-4" style="opacity: 0.3;"></i>
+                <h4 class="text-muted">Rất tiếc, không có phòng nào khớp với từ khóa của bạn.</h4>
+                <a asp-controller="Phong" asp-action="Index" class="btn text-white mt-3" style="background-color: #024897;">Xem toàn bộ phòng</a>
+            </div>
+        }
+    </div>
+</div>

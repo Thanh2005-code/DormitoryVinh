@@ -1,0 +1,102 @@
+﻿@model IEnumerable<DormitoryVinh.Models.RoomReview>
+
+@{
+    ViewData["Title"] = "Quản lý Đánh giá Phòng";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb side">
+            <li class="breadcrumb-item"><a href="/Admin/Home"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item active"><a href="#"><b>Quản lý Phản hồi Sinh viên</b></a></li>
+        </ul>
+    </div>
+
+    <div class="container-fluid px-0">
+
+        <div class="tile shadow-sm border-0 mb-5" style="border-radius: 8px;">
+            <h3 class="tile-title border-bottom pb-3 mb-4" style="color: #024897;">
+                <i class="fa fa-star text-warning"></i> Đánh giá Cơ sở vật chất / Phòng KTX
+            </h3>
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered align-middle text-center">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Phòng KTX</th>
+                            <th>Sinh viên phản hồi</th>
+                            <th>Mức độ hài lòng</th>
+                            <th width="30%">Nội dung chi tiết</th>
+                            <th>Ngày gửi</th>
+                            <th>Trạng thái</th>
+                            <th width="120">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="font-weight-bold text-info">
+                                        Phòng @(item.Room?.RoomNumber ?? "N/A")
+                                    </td>
+                                    <td class="text-left">
+                                        <strong>@(item.Student?.FullName ?? "N/A")</strong><br />
+                                        <small class="text-muted">@(item.Student?.Email ?? "N/A")</small>
+                                    </td>
+                                    <td>
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= item.Rating)
+                                            {
+                                                <span class="text-warning" style="font-size: 18px;">&#9733;</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-secondary" style="font-size: 18px;">&#9734;</span>
+                                            }
+                                        }
+                                    </td>
+                                    <td class="text-left text-break">@item.ReviewContent</td>
+                                    <td>@(item.CreatedDate?.ToString("dd/MM/yyyy"))</td>
+                                    <td>
+                                        @if (item.IsActive == true)
+                                        {
+                                            <span class="badge px-2 py-1 text-white" style="background-color: #024897;"><i class="fa fa-check"></i> Hiển thị</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary px-2 py-1"><i class="fa fa-eye-slash"></i> Đang ẩn</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <form asp-area="Admin" asp-controller="Reviews" asp-action="ToggleRoomReview" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button class="btn btn-sm @(item.IsActive == true ? "btn-outline-warning" : "btn-outline-success")" title="@(item.IsActive == true ? "Ẩn" : "Hiện")">
+                                                <i class="fa @(item.IsActive == true ? "fa-eye-slash" : "fa-eye")"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-area="Admin" asp-controller="Reviews" asp-action="DeleteRoomReview" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa vĩnh viễn đánh giá này?');">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button class="btn btn-sm btn-outline-danger" title="Xóa">
+                                                <i class="fa fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-muted py-4">Chưa có đánh giá phòng nào.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>

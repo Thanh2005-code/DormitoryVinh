@@ -1,0 +1,79 @@
+﻿@model DormitoryVinh.Models.Building
+
+@{
+    ViewData["Title"] = "Chi tiết " + Model?.Name;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="tg-innerbanner tg-haslayout tg-parallax tg-bginnerbanner" data-z-index="-100" data-parallax="scroll" data-image-src="/images/parallax/bgparallax-07.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="tg-innerbannercontent">
+                    <h1>@Model?.Name</h1>
+                    <ol class="tg-breadcrumb">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li><a asp-controller="ToaNha" asp-action="Index">Tòa nhà</a></li>
+                        <li class="tg-active">@Model?.Name</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="tg-main" class="tg-main tg-haslayout">
+    <div class="tg-sectionspace tg-haslayout">
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="tg-authordetail">
+                        <figure class="tg-authorimg">
+                            <img src="@(string.IsNullOrEmpty(@Model.ImageUrl) ? "/images/default-building-large.jpg" : Url.Content("/assets/images/buildings/" + Model.ImageUrl))" style="width:100%; height:400px; object-fit:cover;">
+                        </figure>
+                        <div class="tg-authorcontentdetail">
+                            <div class="tg-sectionhead">
+                                <h2>
+                                    <span>Quy mô: @Model.Rooms.Count() Phòng</span>
+                                    @Model.Name
+                                </h2>
+                            </div>
+                            <div class="tg-description">
+                                @Html.Raw(Model.Description ?? "<p>Mô tả chi tiết về tòa nhà đang được cập nhật.</p>")
+                            </div>
+
+                            <div class="tg-DormitoryVinhfromauthor">
+                                <div class="tg-sectionhead">
+                                    <h2>Danh sách phòng tại @Model.Name</h2>
+                                </div>
+                                <div class="row">
+                                    @if (Model.Rooms != null && Model.Rooms.Any())
+                                    {
+                                        @foreach (var phong in Model.Rooms)
+                                        {
+                                            <div class="col-xs-6 col-sm-6 col-md-4 col-lg-3">
+                                                @* Sử dụng Component hoặc Partial hiển thị Card Phòng ở đây *@
+                                                <div class="tg-postbook">
+                                                    @* Hiển thị nội dung phòng tương tự card sách nhưng đổi text thành 'Đặt phòng' *@
+                                                    <h3><a asp-controller="Phong" asp-action="Details" asp-route-id="@phong.Id">Phòng @phong.RoomNumber</a></h3>
+                                                    <p>Giá: @phong.Price.ToString("N0") ₫</p>
+                                                    <a class="tg-btn tg-btnstyletwo" asp-controller="HopDong" asp-action="DangKy" asp-route-id="@phong.Id">
+                                                        <i class="fa fa-edit"></i><em>Đăng ký ở</em>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <p>Tòa nhà này hiện không còn phòng trống.</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

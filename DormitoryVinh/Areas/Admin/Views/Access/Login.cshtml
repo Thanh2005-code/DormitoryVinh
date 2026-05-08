@@ -1,0 +1,310 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <title>Đăng nhập hệ thống | Quản lý KTXVinh</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link rel="stylesheet" type="text/css" href="~/Admin/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Admin/fonts/font-awesome-4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Admin/vendor/animate/animate.css">
+    <link rel="stylesheet" type="text/css" href="~/Admin/vendor/css-hamburgers/hamburgers.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Admin/vendor/select2/select2.min.css">
+    <link rel="stylesheet" type="text/css" href="~/Admin/css/util.css">
+    <link rel="stylesheet" type="text/css" href="~/Admin/css/main.css">
+
+    <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
+
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .limiter {
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Nền vát chéo chuẩn màu đỏ Đại học Vinh */
+        .container-login100 {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(115deg, rgba(255,255,255,1) 40%,  #024897 40%);
+        }
+
+        .wrap-login100 {
+            width: 900px;
+            background: #fff;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            padding: 60px 80px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .login100-pic {
+            width: 45%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .login100-pic img {
+                max-width: 100%;
+            }
+
+        .login100-form {
+            width: 50%;
+        }
+
+        .login100-form-title {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 24px;
+            color: #333;
+            line-height: 1.2;
+            text-align: left;
+            width: 100%;
+            display: block;
+            padding-bottom: 40px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .wrap-input100 {
+            position: relative;
+            width: 100%;
+            z-index: 1;
+            margin-bottom: 20px;
+            background: #f7f7f7;
+            border-radius: 5px;
+            border: 1px solid #eee;
+        }
+
+        .input100 {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #666;
+            display: block;
+            width: 100%;
+            background: transparent;
+            height: 50px;
+            padding: 0 30px 0 68px;
+        }
+
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 30px #f7f7f7 inset !important;
+        }
+
+        .symbol-input100 {
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            position: absolute;
+            border-radius: 25px;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 100%;
+            padding-left: 25px;
+            pointer-events: none;
+            color: #666;
+            transition: all 0.4s;
+        }
+
+        .field-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #666;
+            z-index: 10;
+        }
+
+        .container-login100-form-btn {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding-top: 10px;
+        }
+
+        /* Nút Đăng nhập chuẩn Đỏ sẫm */
+        .login100-form-btn {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 16px;
+            color: #fff;
+            line-height: 1.2;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 20px;
+            width: 100%;
+            height: 50px;
+            background-color:  #024897; /* Đỏ Đại học Vinh */
+            border-radius: 5px;
+            transition: all 0.4s;
+            font-weight: bold;
+            border: none;
+        }
+
+            .login100-form-btn:hover {
+                background-color: #01336c; /* Đỏ đậm khi di chuột */
+                cursor: pointer;
+            }
+
+        .text-right {
+            text-align: right !important;
+            padding-top: 15px;
+            width: 100%;
+        }
+
+        .txt2 {
+            font-size: 13px;
+            color: #333;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+            .txt2:hover {
+                color:  #024897;
+            }
+
+        .footer-text {
+            padding-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            width: 100%;
+        }
+
+        /* THOÁT LỆNH RAZOR BẰNG @@ */
+        @@media (max-width: 992px) {
+            .wrap-login100 {
+                padding: 40px;
+                width: 90%;
+            }
+
+            .login100-pic {
+                display: none;
+            }
+
+            .login100-form {
+                width: 100%;
+            }
+
+            .container-login100 {
+                background:  #024897;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="limiter">
+        <div class="container-login100">
+            <div class="wrap-login100">
+
+                <div class="login100-pic js-tilt" data-tilt>
+                    <img src="~/Admin/images/team.jpg" alt="KTXVinh Admin">
+                </div>
+
+                <form class="login100-form validate-form" asp-action="Login" method="post" autocomplete="off">
+                    <input type="text" style="display:none" role="presentation" name="fake_username_remembered">
+                    <input type="password" style="display:none" role="presentation" name="fake_password_remembered">
+
+                    <span class="login100-form-title">
+                        Đăng nhập Ban Quản Lý
+                    </span>
+
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger text-center" style="font-size: 13px; margin-bottom: 20px; padding: 10px; width: 100%;">
+                            <i class="bx bx-error"></i> @TempData["Error"]
+                        </div>
+                    }
+
+                    <div class="wrap-input100 validate-input">
+                        <input class="input100" type="text" name="username" placeholder="Tài khoản quản trị" required
+                               autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" style="background-color: transparent;">
+                        <span class="symbol-input100">
+                            <i class='bx bx-user'></i>
+                        </span>
+                    </div>
+
+                    <div class="wrap-input100 validate-input">
+                        <input class="input100" type="password" name="password" placeholder="Mật khẩu" id="password-field" required
+                               autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" style="background-color: transparent;">
+
+                        <span class="symbol-input100">
+                            <i class='bx bx-key'></i>
+                        </span>
+                        <span toggle="#password-field" class="bx fa-fw bx-hide field-icon click-eye"></span>
+                    </div>
+
+                    <div class="container-login100-form-btn">
+                        <button type="submit" class="login100-form-btn">
+                            Đăng nhập
+                        </button>
+                    </div>
+
+                    <div class="text-right">
+                        <a class="txt2" asp-action="ForgotPassword">
+                            Bạn quên mật khẩu?
+                        </a>
+                    </div>
+
+                    <div class="footer-text">
+                        Hệ thống Quản lý Ký Túc Xá KTXVinh © @DateTime.Now.Year <br> Phát triển bởi Nhóm Đồ Án
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/Admin/vendor/jquery/jquery-3.2.1.min.js"></script>
+    <script src="~/Admin/vendor/bootstrap/js/popper.js"></script>
+    <script src="~/Admin/vendor/bootstrap/js/bootstrap.min.js"></script>
+    <script src="~/Admin/vendor/select2/select2.min.js"></script>
+    <script src="~/Admin/vendor/tilt/tilt.jquery.min.js"></script>
+
+    <script>
+        $('.js-tilt').tilt({
+            scale: 1.1
+        })
+    </script>
+
+    <script type="text/javascript">
+        $(".click-eye").click(function () {
+            $(this).toggleClass("bx-show bx-hide");
+            var input = $($(this).attr("toggle"));
+            if (input.attr("type") == "password") {
+                input.attr("type", "text");
+            } else {
+                input.attr("type", "password");
+            }
+        });
+    </script>
+    <script src="~/Admin/js/main.js"></script>
+</body>
+</html>

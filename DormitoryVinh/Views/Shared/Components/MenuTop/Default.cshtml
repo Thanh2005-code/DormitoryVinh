@@ -1,0 +1,131 @@
+﻿@using DormitoryVinh.Models
+@model IEnumerable<Menu>
+
+<style>
+    /* Reset lại class nav để Menu hiển thị ngang đẹp mắt */
+    .nav.navbar-nav {
+        float: none !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        width: 100%;
+        gap: 30px; /* Khoảng cách giữa các menu */
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+        .nav.navbar-nav > li > a {
+            color: #fff;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 15px;
+            padding: 15px 0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+            /* ĐÃ FIX: Đổi màu Hover và Active sang Xanh Đại học Vinh */
+            .nav.navbar-nav > li > a:hover,
+            .nav.navbar-nav > li.active > a {
+                color: #007bff;
+                border-bottom: 2px solid #007bff;
+            }
+
+        /* Tùy chỉnh Dropdown mượt mà (nếu có menu con) */
+        .nav.navbar-nav .dropdown-menu {
+            border-radius: 4px;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-top: 0;
+        }
+
+            .nav.navbar-nav .dropdown-menu a {
+                padding: 10px 20px;
+                color: #555;
+                font-weight: 500;
+                text-transform: none; /* Menu con không cần in hoa toàn bộ */
+            }
+
+                /* ĐÃ FIX: Đổi màu Hover Menu con sang Xanh Đại học Vinh */
+                .nav.navbar-nav .dropdown-menu a:hover {
+                    background-color: #f8f9fa;
+                    color: #007bff;
+                }
+</style>
+
+@{
+    // Lấy Controller và Action hiện tại để xử lý tô màu Menu đang xem (Active)
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "Home";
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "Index";
+
+    // Bộ dịch đường dẫn: Chuyển Link từ SQL sang URL thực tế của hệ thống
+    var linkMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        { "/", "/" },
+        { "/gioi-thieu", "/Home/About" }, // Hoặc /Home/GioiThieu tùy action của bạn
+        { "/phong-ktx", "/Phong" },
+        { "/tin-tuc", "/News" },
+        { "/lien-he", "/Contact" }
+    };
+}
+
+<ul class="nav navbar-nav">
+
+    @* Vòng lặp lấy các menu gốc (ParentId == null) sắp xếp theo DisplayOrder trong SQL *@
+    @if (Model != null && Model.Any())
+    {
+        @foreach (var item in Model.Where(i => i.ParentId == null).OrderBy(i => i.DisplayOrder))
+        {
+            string dbLink = item.Link?.ToLower() ?? "";
+
+            // Lấy đường dẫn thực tế từ bộ dịch, nếu không có thì dùng nguyên gốc
+            string actualHref = linkMap.ContainsKey(dbLink) ? linkMap[dbLink] : dbLink;
+
+            // Xử lý class "active" (tô màu xanh cho menu đang đứng)
+            string activeClass = "";
+            if (dbLink.Contains("phong") && currentController == "Phong") activeClass = "active";
+            else if (dbLink.Contains("tin-tuc") && currentController == "News") activeClass = "active";
+            else if (dbLink.Contains("lien-he") && currentController == "Contact") activeClass = "active";
+            else if (dbLink == "/" && currentController == "Home" && currentAction == "Index") activeClass = "active";
+            else if (dbLink.Contains("gioi-thieu") && currentController == "Home" && currentAction != "Index") activeClass = "active";
+
+            // Bổ sung logic hiển thị Menu con (Dropdown) cho "Tin tức"
+            if (item.InverseParent != null && item.InverseParent.Any(c => c.IsActive == true))
+            {
+                <li class="dropdown @activeClass">
+                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                        @item.Name <span class="caret"></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="@actualHref">Tất cả @item.Name</a></li>
+                        <li role="separator" class="divider"></li>
+
+                        @foreach (var child in item.InverseParent.Where(c => c.IsActive == true).OrderBy(c => c.DisplayOrder))
+                        {
+                            // Truyền categoryId vào link để lọc bài viết tương ứng
+                            <li><a href="@actualHref/Index?categoryId=@child.Id">@child.Name</a></li>
+                        }
+                    </ul>
+                </li>
+            }
+            else
+            {
+                // Các menu bình thường (Trang chủ, Xem phòng, Liên hệ...)
+                <li class="@activeClass">
+                    <a href="@actualHref">
+                        @item.Name
+                    </a>
+                </li>
+            }
+        }
+    }
+    else
+    {
+        @* Backup cứng khi bảng DB trống *@
+        <li class="@(currentController == "Home" ? "active" : "")"><a href="/">Trang chủ</a></li>
+        <li class="@(currentController == "Phong" ? "active" : "")"><a href="/Phong">Xem Phòng KTX</a></li>
+        <li class="@(currentController == "News" ? "active" : "")"><a href="/News">Tin tức</a></li>
+        <li class="@(currentController == "Contact" ? "active" : "")"><a href="/Contact">Liên hệ</a></li>
+    }
+</ul>

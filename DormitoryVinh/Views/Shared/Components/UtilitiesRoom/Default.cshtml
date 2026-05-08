@@ -1,0 +1,50 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Room>
+
+@if (Model != null && Model.Any())
+{
+    // Dùng vòng lặp để in ra tất cả các phòng nổi bật có trong danh sách
+    foreach (var item in Model)
+    {
+        <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
+            <div class="card-header text-white" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">
+                <h5 class="mb-0 font-weight-bold"><i class="fa fa-star text-warning"></i> Phòng Dịch Vụ Nổi Bật</h5>
+            </div>
+            <div class="card-body bg-light">
+                <div class="row align-items-center">
+                    <div class="col-md-5 text-center mb-3 mb-md-0">
+                        <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default-room.png" : "/assets/images/rooms/" + item.ImageUrl)"
+                             alt="Phòng @item.RoomNumber"
+                             class="img-fluid rounded shadow"
+                             style="max-height: 200px; object-fit: cover; width: 100%;"
+                             onerror="this.src='/images/default-room.png';" />
+                    </div>
+
+                    <div class="col-md-7">
+                        <h3 class="text-success font-weight-bold">Phòng @item.RoomNumber</h3>
+                        <ul class="list-unstyled mt-3" style="font-size: 16px;">
+                            <li class="mb-2"><i class="fa fa-building text-primary w-20px"></i> <b>Khu vực:</b> @(item.Building?.Name ?? "N/A")</li>
+                            <li class="mb-2"><i class="fa fa-users text-info w-20px"></i> <b>Tình trạng:</b> Đang ở @item.CurrentOccupancy/@item.Capacity sinh viên</li>
+                            <li class="mb-2">
+                                <i class="fa fa-money text-danger w-20px"></i> <b>Giá thuê:</b>
+                                <span class="text-danger font-weight-bold" style="font-size: 18px;">@string.Format("{0:N0} đ", item.Price)/tháng</span>
+                            </li>
+                        </ul>
+
+                        <hr />
+
+                        <a href="/Home/DangKy?idPhong=@item.Id" class="btn btn-danger btn-block font-weight-bold text-uppercase" style="border-radius: 8px;">
+                            <i class="fa fa-paper-plane"></i> Đăng Ký Giữ Chỗ Ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-warning text-center shadow-sm" style="margin: 20px 0; border-radius: 8px;">
+        <i class="fa fa-folder-open-o fa-2x mb-2 text-muted"></i>
+        <p class="mb-0">Hiện tại chưa có phòng dịch vụ nổi bật nào được thiết lập.</p>
+    </div>
+}

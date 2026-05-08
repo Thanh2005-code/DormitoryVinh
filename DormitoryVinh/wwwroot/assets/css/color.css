@@ -1,0 +1,107 @@
+﻿/*=============================================
+			Theme Text Color (Màu chữ chính)
+=============================================*/
+a, p a, .tg-stars span:after, .tg-textbox h3 span,
+.tg-bookprice ins, .tg-newsletter h4, .tg-404errorcontent span,
+.tg-widget ul li a, .tg-relatedDormitoryVinh .tg-postbook .tg-bookprice ins {
+	color: #487FB9;
+}
+
+	a:hover, p a:hover, a:focus, a:active,
+	.tg-widget ul li:hover a, .tg-widget ul li a:hover,
+	.tg-widget ul li:hover a span, .tg-widget ul li:hover a em {
+		color: #C10017;
+	}
+
+/*=============================================
+			Theme Background Color (Màu nền chủ đạo)
+=============================================*/
+.tg-btn:hover, .tg-btn.tg-active, .tg-navigationarea,
+.owl-prev:hover, .owl-next:hover, .tg-testimonial figure:before,
+.tg-headervtwo .tg-formsearch fieldset button,
+.tg-homeslidervtwo .tg-slidercontent .tg-btns .tg-btn:hover,
+.tg-homeslidervtwo .tg-slidercontent .tg-btns .tg-btn.tg-active,
+.tg-breadcrumb, #seconds, .tg-quantityholder .minus:hover,
+.tg-quantityholder .plus:hover, .tg-themetabs li a:before,
+.tg-tag:hover, .tg-btnreply:hover {
+	background: #487FB9 !important;
+}
+
+/*=============================================
+			Theme Border Color (Màu viền)
+=============================================*/
+textarea:focus, .tg-btn:hover, .tg-btn.tg-active, input:focus,
+.select select:focus, .form-control:focus, .tg-themedropdownmenu,
+.owl-prev:hover, .owl-next:hover, .tg-pickedbyauthor .tg-postbook:hover,
+.tg-testimonial figure img, .tg-footer, .tg-quantityholder .minus:hover,
+.tg-quantityholder .plus:hover, .tg-tag:hover,
+.tg-comments li .tg-authorbox:hover,
+.tg-comments li .tg-authorbox:hover .tg-bottomarrow, .tg-btnreply:hover {
+	border-color: #487FB9 !important;
+}
+
+/*=============================================
+			Theme Shadow Color (Màu đổ bóng)
+=============================================*/
+.tg-btn:hover,
+.tg-btn.tg-active {
+	box-shadow: inset 0 -2px 0 0 #01316b !important; /* Xanh đậm hơn */
+}
+
+/*=============================================
+			Theme Secondary Color (Màu nhấn)
+=============================================*/
+.tg-DormitoryVinhcategories li a:hover, .tg-bookwriter:hover a,
+.tg-contactdetail .tg-contactinfo li span em a,
+.tg-newslist .tg-post .tg-postcontent .tg-description p a,
+.tg-addreviews a, .tg-productcontent .tg-description p a,
+.tg-alsoavailable figure figcaption ul li:hover span,
+.tg-widget ul li a.tg-btnviewall {
+	color: #C10017 !important; /* Màu Đỏ */
+}
+
+/*=============================================
+			Theme Tags Color (Màu nhãn dán)
+=============================================*/
+.tg-themetag {
+	background: #C10017 !important;
+}
+
+	.tg-themetag:before {
+		border-color: #C10017 !important;
+	}
+
+/*=============================================
+			Theme Counter Color (Các icon thống kê)
+=============================================*/
+.tg-drama .tg-collectioncountericon {
+	background: #487FB9;
+}
+
+.tg-drama h2, .tg-devlivery .tg-clientserviceicon i {
+	color: #487FB9;
+}
+
+.tg-horror .tg-collectioncountericon, .tg-widget ul li:hover:before {
+	background: #C10017;
+}
+
+.tg-horror h2, .tg-discount .tg-clientserviceicon i {
+	color: #C10017;
+}
+
+.tg-romance .tg-collectioncountericon {
+	background: #ffc107;
+}
+
+.tg-romance h2, .tg-quality .tg-clientserviceicon i {
+	color: #ffc107;
+}
+
+.tg-fashion .tg-collectioncountericon {
+	background: #28a745;
+}
+
+.tg-fashion h2, .tg-delevrystock li span em, .tg-support .tg-clientserviceicon i {
+	color: #28a745;
+}

@@ -1,0 +1,75 @@
+﻿@model DormitoryVinh.Models.Account
+@{
+    ViewData["Title"] = "Thêm cán bộ BQL";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4 mb-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white pt-4 pb-2 border-bottom-0">
+            <h3 class="mb-0 font-weight-bold" style="color:  #024897;">
+                <i class="bx bx-user-plus"></i> Thêm tài khoản Cán bộ KTX
+            </h3>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div class="row">
+                    <div class="col-md-6 border-right pr-md-4">
+                        <h5 class="text-muted border-bottom pb-2 mb-4">Thông tin hệ thống</h5>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Tên đăng nhập <span class="text-danger">*</span></label>
+                            <input asp-for="Username" class="form-control" required placeholder="Nhập tên đăng nhập..." />
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Mật khẩu <span class="text-danger">*</span></label>
+                            <input asp-for="Password" type="password" class="form-control" required placeholder="Nhập mật khẩu..." />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Chức vụ / Phân quyền <span class="text-danger">*</span></label>
+                            <select asp-for="RoleId" asp-items="ViewBag.RoleList" class="form-control" required>
+                                <option value="">-- Chọn chức vụ Ban Quản Lý --</option>
+                            </select>
+                            <small class="text-muted mt-2 d-block">
+                                <i class="bx bx-info-circle text-info"></i> Quyền hạn này sẽ quyết định các menu và chức năng mà cán bộ được phép thao tác.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 pl-md-4">
+                        <h5 class="text-muted border-bottom pb-2 mb-4">Thông tin liên hệ</h5>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Họ và tên cán bộ</label>
+                            <input asp-for="FullName" class="form-control" placeholder="Ví dụ: Nguyễn Văn A..." />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Địa chỉ Email</label>
+                            <input asp-for="Email" type="email" class="form-control" placeholder="Nhập email nội bộ..." />
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">Số điện thoại liên hệ</label>
+                            <input asp-for="Phone" class="form-control" placeholder="Nhập SĐT di động..." />
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="mt-4 mb-4" />
+
+                <div class="form-group text-right mb-0">
+                    <a asp-action="Index" class="btn btn-light border mr-2">
+                        <i class="bx bx-arrow-back"></i> Hủy & Quay lại
+                    </a>
+                    <button type="submit" class="btn text-white px-4" style="background-color:  #024897;">
+                        <i class="bx bx-save"></i> Tạo tài khoản
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Contract>
+
+@{
+    ViewData["Title"] = "Lịch sử thuê phòng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+
+<div class="container py-5" style="margin-top: 30px; margin-bottom: 50px;">
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="list-group shadow-sm">
+                <a asp-controller="Account" asp-action="Profile" class="list-group-item list-group-item-action">
+                    <i class="fa fa-user-circle"></i> Thông tin hồ sơ
+                </a>
+                <a asp-controller="HopDong" asp-action="History" class="list-group-item list-group-item-action active" style="background-color: #024897; border-color: #024897;">
+                    <i class="fa fa-file-text-o"></i> Lịch sử thuê phòng
+                </a>
+                <a asp-controller="Access" asp-action="Logout" class="list-group-item list-group-item-action text-danger font-weight-bold">
+                    <i class="fa fa-sign-out"></i> Đăng xuất
+                </a>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h3 class="mb-0 font-weight-bold" style="color: #024897;">Lịch sử Đăng ký & Nội trú</h3>
+                </div>
+                <div class="card-body">
+                    @if (Model == null || !Model.Any())
+                    {
+                        <div class="alert alert-info bg-light border-0 text-muted">
+                            <i class="fa fa-info-circle"></i> Bạn chưa có lịch sử đăng ký phòng nào.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle border">
+                                <thead class="bg-light text-muted">
+                                    <tr>
+                                        <th>Mã HĐ</th>
+                                        <th>Ngày đăng ký</th>
+                                        <th>Tiền phòng/Tháng</th>
+                                        <th>Trạng thái</th>
+                                        <th class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        // 1. Tính toán tiền cho từng hợp đồng ngay tại đây
+                                        decimal giaPhong = item.Room?.Price ?? 0;
+                                        decimal phiDichVu = 50000;
+                                        decimal tongTien = giaPhong + phiDichVu;
+
+                                        <tr>
+                                            <td class="font-weight-bold">#@item.Id</td>
+                                            <td>@item.CreatedDate.ToString("dd/MM/yyyy")</td>
+
+                                            @* 2. Gọi biến tongTien vừa tính ở trên ra (bỏ chữ item. đi) *@
+                                            <td class="text-danger font-weight-bold">@tongTien.ToString("N0") ₫</td>
+
+                                            <td>
+                                                @* Tùy chỉnh trạng thái cho hợp với KTX *@
+                                                @if (item.Status == 1)
+                                                {
+                                                    <span class="badge badge-warning text-dark px-2 py-1">Chờ BQL duyệt</span>
+                                                }
+                                                else if (item.Status == 2)
+                                                {
+                                                    <span class="badge badge-success px-2 py-1">Đang nội trú</span>
+                                                }
+                                                else if (item.Status == 3)
+                                                {
+                                                    <span class="badge badge-secondary px-2 py-1">Đã trả phòng</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-danger px-2 py-1">Đã hủy</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-success">
+                                                    Chi tiết
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,46 @@
+﻿@model IEnumerable<DormitoryVinh.Models.News>
+
+<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+
+    @* KIỂM TRA: Nếu có dữ liệu thì mới hiện thanh trượt và chạy vòng lặp *@
+    @if (Model != null && Model.Any())
+    {
+        <div id="tg-postslider" class="tg-postslider tg-blogpost owl-carousel">
+
+            @foreach (var item in Model)
+            {
+                <article class="item tg-post">
+                    <figure>
+                        <a href="javascript:void(0);">
+                            <img src="@Url.Content("~/assets/images/news/" + item.ImageUrl)" alt="Ảnh tin tức" onerror="this.src='/assets/images/welcome.jpg';">
+                        </a>
+                    </figure>
+                    <div class="tg-postcontent">
+                        <ul class="tg-DormitoryVinhcategories">
+                            <li><a href="javascript:void(0);">Thông báo BQL</a></li>
+                        </ul>
+
+                        @if (item.IsFeatured == true)
+                        {
+                            <div class="tg-themetagbox"><span class="tg-themetag">Tin nổi bật</span></div>
+                        }
+
+                        <div class="tg-posttitle">
+                            <h3><a href="javascript:void(0);">@item.Title</a></h3>
+                        </div>
+                        <span class="tg-bookwriter">Bởi: <a href="javascript:void(0);">@(item.Account?.FullName ?? "Ban Quản Lý")</a></span>
+                    </div>
+                </article>
+            }
+
+        </div>
+    }
+    else
+    {
+        @* NẾU KHÔNG CÓ DỮ LIỆU: Hiện thông báo này thay vì làm sập trang *@
+        <div class="w-100 text-center py-5 text-muted" style="background: #f9f9f9; border-radius: 8px;">
+            <i class="fa fa-newspaper-o fa-3x mb-3" style="opacity: 0.3;"></i>
+            <p>Đang cập nhật tin tức & thông báo mới...</p>
+        </div>
+    }
+</div>

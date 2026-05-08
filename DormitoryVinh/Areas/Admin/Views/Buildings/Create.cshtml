@@ -1,0 +1,121 @@
+﻿@model DormitoryVinh.Models.Building
+@{
+    ViewData["Title"] = "Thêm Tòa nhà mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index"><i class="fa fa-building-o"></i> Quản lý Cơ sở vật chất</a></li>
+            <li class="breadcrumb-item">Thêm Tòa nhà mới</li>
+        </ul>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <h3 class="tile-title mb-4 border-bottom pb-3" style="color:  #024897;">
+                    <i class="fa fa-plus-square"></i> Khởi tạo Tòa nhà / Khu nội trú mới
+                </h3>
+
+                <div class="tile-body">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="row">
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Tên / Ký hiệu Tòa nhà <span class="text-danger">*</span></label>
+                                        <input asp-for="Name" class="form-control" placeholder="Ví dụ: Tòa A1, Khu B..." required />
+                                        <span asp-validation-for="Name" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Vị trí hiển thị (Ưu tiên)</label>
+                                        <input asp-for="Position" class="form-control" type="number" min="0" value="0" />
+                                        <small class="text-muted">Số càng nhỏ, tòa nhà càng xếp trên cùng.</small>
+                                    </div>
+
+                                    <div class="form-group col-md-12 mb-3">
+                                        <label class="font-weight-bold">Mô tả chi tiết / Tiện ích tòa nhà</label>
+                                        <textarea class="form-control" asp-for="Description" id="Description"></textarea>
+                                        <span asp-validation-for="Description" class="text-danger"></span>
+                                        <script>
+                                            if (typeof CKEDITOR !== 'undefined') {
+                                                // ĐÃ FIX: Trỏ CKEditor vào đúng ID Description
+                                                CKEDITOR.replace('Description', {
+                                                    height: 200,
+                                                    toolbar: [
+                                                        ['Bold', 'Italic', 'Underline', 'Strike'],
+                                                        ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent'],
+                                                        ['JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'],
+                                                        ['Format', 'Font', 'FontSize'],
+                                                        ['TextColor', 'BGColor']
+                                                    ]
+                                                });
+                                            }
+                                        </script>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 border-left">
+                                <div class="form-group mb-4">
+                                    <label class="font-weight-bold">Ảnh đại diện Tòa nhà</label>
+                                    <div class="custom-file">
+                                        <input type="file" name="ImageFile" class="custom-file-input" id="customFile" accept="image/*" onchange="previewImage(this)">
+                                        <label class="custom-file-label" for="customFile">Chọn ảnh...</label>
+                                    </div>
+                                    <div class="mt-3 text-center">
+                                        <img id="imagePreview" src="/images/default-building.png" alt="Preview" class="img-fluid rounded border shadow-sm" style="max-height: 200px; object-fit: cover;" />
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-3 bg-light p-3 rounded border">
+                                    <label class="font-weight-bold d-block mb-2">Trạng thái hoạt động</label>
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input" id="IsActiveSwitch" asp-for="IsActive" checked>
+                                        <label class="custom-control-label font-weight-bold" style="color:  #024897;" for="IsActiveSwitch">Đưa vào sử dụng ngay</label>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">Sinh viên có thể thấy và đăng ký phòng tại tòa nhà này.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="mt-4 mb-4" />
+
+                        <div class="form-group text-right mb-0">
+                            <a asp-action="Index" class="btn btn-light border mr-2">
+                                <i class="fa fa-times-circle"></i> Hủy & Quay lại
+                            </a>
+                            <button type="submit" class="btn text-white px-4" style="background-color:  #024897; border-color:  #024897;">
+                                <i class="fa fa-save"></i> Lưu Tòa nhà
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Script hiển thị tên file và preview ảnh khi chọn
+        function previewImage(input) {
+            var fileName = $(input).val().split('\\').pop();
+            $(input).next('.custom-file-label').html(fileName);
+
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#imagePreview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

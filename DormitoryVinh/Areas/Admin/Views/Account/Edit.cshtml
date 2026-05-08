@@ -1,0 +1,97 @@
+﻿@model DormitoryVinh.Models.Account
+@{
+    ViewData["Title"] = "Chỉnh sửa thông tin Cán bộ";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index"><i class="fa fa-users"></i> Quản lý nhân sự BQL</a></li>
+            <li class="breadcrumb-item">Chỉnh sửa thông tin</li>
+        </ul>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <h3 class="tile-title mb-4 border-bottom pb-3" style="color: #024897;">
+                    <i class="fa fa-pencil-square-o"></i> Cập nhật Cán bộ: <span class="text-dark">@Model.Username</span>
+                </h3>
+                <div class="tile-body">
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="Username" />
+                        <input type="hidden" asp-for="CreatedDate" />
+                        <input type="hidden" asp-for="Password" />
+                        <div class="row">
+                            <div class="col-md-6 border-right pr-4">
+                                <h5 class="text-muted mb-3"><i class="fa fa-shield"></i> Thông tin hệ thống</h5>
+
+                                <div class="form-group mb-3">
+                                    <label class="control-label font-weight-bold">Tên đăng nhập <span class="text-danger">*</span></label>
+                                    <input class="form-control bg-light" type="text" value="@Model.Username" readonly title="Tên đăng nhập không thể thay đổi">
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label class="control-label font-weight-bold">Mật khẩu mới</label>
+                                    <input name="NewPassword" type="password" class="form-control" placeholder="Bỏ trống nếu không muốn đổi mật khẩu" />
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label class="control-label font-weight-bold">Chức vụ / Phân quyền <span class="text-danger">*</span></label>
+                                    <select asp-for="RoleId" asp-items="ViewBag.RoleList" class="form-control" required>
+                                        <option value="">-- Chọn chức vụ Ban Quản Lý --</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group mb-3 mt-4">
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input" id="IsActiveSwitch" asp-for="IsActive">
+                                        <label class="custom-control-label font-weight-bold" style="color: #024897;" for="IsActiveSwitch">Cho phép tài khoản hoạt động</label>
+                                    </div>
+                                    <small class="text-muted">Tắt tùy chọn này sẽ khóa tạm thời quyền truy cập của cán bộ.</small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 pl-4">
+                                <h5 class="text-muted mb-3"><i class="fa fa-address-card-o"></i> Thông tin liên hệ</h5>
+
+                                <div class="form-group mb-3">
+                                    <label class="control-label font-weight-bold">Họ và tên cán bộ</label>
+                                    <input asp-for="FullName" class="form-control" placeholder="VD: Trần Văn B..." />
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label class="control-label font-weight-bold">Địa chỉ Email</label>
+                                    <input asp-for="Email" class="form-control" type="email" placeholder="Nhập email..." />
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <label class="control-label font-weight-bold">Số điện thoại di động</label>
+                                    <input asp-for="Phone" class="form-control" type="tel" placeholder="Nhập SĐT liên hệ..." />
+                                </div>
+
+                                <div class="form-group mb-3 mt-4 bg-light p-3 rounded border">
+                                    <label class="text-muted small mb-0">Ngày tạo tài khoản:</label>
+                                    <p class="font-weight-bold mb-0">@(Model.CreatedDate?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="mt-4 mb-4">
+
+                        <div class="tile-footer text-right">
+                            <a asp-action="Index" class="btn btn-light border mr-2">
+                                <i class="fa fa-fw fa-lg fa-times-circle"></i>Hủy thao tác
+                            </a>
+                            <button type="submit" class="btn text-white" style="background-color: #024897; border-color: #024897;">
+                                <i class="fa fa-fw fa-lg fa-check-circle"></i>Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

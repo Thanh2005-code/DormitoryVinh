@@ -1,0 +1,153 @@
+﻿@model DormitoryVinh.Models.Room
+
+@{
+    ViewData["Title"] = "Chỉnh sửa Phòng KTX";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb side">
+            <li class="breadcrumb-item"><a asp-action="Index"><i class="fa fa-bed"></i> Quản lý Phòng KTX</a></li>
+            <li class="breadcrumb-item active"><b>Chỉnh sửa Phòng</b></li>
+        </ul>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <h3 class="tile-title mb-4 border-bottom pb-3" style="color: #024897;">
+                    <i class="fa fa-edit"></i> Cập nhật thông tin Phòng: <span class="text-dark">@Model.RoomNumber</span>
+                </h3>
+
+                <div class="tile-body">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="ImageUrl" />
+                        <input type="hidden" asp-for="CurrentOccupancy" />
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="row">
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Số phòng / Tên phòng <span class="text-danger">*</span></label>
+                                        <input asp-for="RoomNumber" class="form-control" required />
+                                        <span asp-validation-for="RoomNumber" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Thuộc Tòa nhà <span class="text-danger">*</span></label>
+                                        <select asp-for="BuildingId" class="form-control" asp-items="ViewBag.BuildingId" required>
+                                            <option value="">-- Chọn Tòa nhà --</option>
+                                        </select>
+                                        <span asp-validation-for="BuildingId" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Sức chứa (Số giường) <span class="text-danger">*</span></label>
+                                        <input asp-for="Capacity" class="form-control" type="number" min="@(Model.CurrentOccupancy > 0 ? Model.CurrentOccupancy : 1)" max="20" required />
+                                        <span asp-validation-for="Capacity" class="text-danger"></span>
+                                        @if (Model.CurrentOccupancy > 0)
+                                        {
+                                            <small class="text-muted">Không thể giảm dưới mức @Model.CurrentOccupancy (Số sinh viên đang ở).</small>
+                                        }
+                                    </div>
+
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Đơn giá / Tháng (VNĐ)</label>
+                                        <input asp-for="Price" class="form-control" type="number" step="1000" />
+                                    </div>
+
+                                    <div class="form-group col-md-12 mb-3">
+                                        <label class="font-weight-bold">Tiện ích / Mô tả phòng</label>
+                                        <textarea class="form-control" asp-for="Description" id="Description"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 border-left">
+                                <div class="form-group mb-4 text-center">
+                                    <label class="font-weight-bold d-block text-left mb-2">Ảnh thực tế phòng</label>
+                                    <div class="mb-3">
+                                        <img id="imagePreview"
+                                             src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/default-room.png" : "/assets/images/rooms/" + Model.ImageUrl)"
+                                             alt="Ảnh phòng"
+                                             class="img-fluid rounded border shadow-sm w-100"
+                                             style="max-height: 200px; object-fit: cover;"
+                                             onerror="this.src='/images/default-room.png';" />
+                                    </div>
+                                    <div class="custom-file text-left">
+                                        <input type="file" name="ImageFile" class="custom-file-input" id="customFile" accept="image/*" onchange="previewImage(this)">
+                                        <label class="custom-file-label" for="customFile">Đổi ảnh khác...</label>
+                                    </div>
+                                    <small class="text-muted d-block mt-2 text-left">Bỏ trống nếu không muốn đổi ảnh.</small>
+                                </div>
+
+                                <div class="form-group mb-3 bg-light p-3 rounded border">
+                                    <label class="font-weight-bold d-block mb-2 text-info"><i class="fa fa-info-circle"></i> Trạng thái hiện tại</label>
+
+                                    <p class="mb-2">
+                                        <b>Đang lưu trú:</b>
+                                        <span class="badge badge-info px-2 py-1" style="font-size: 14px;">@Model.CurrentOccupancy / @Model.Capacity sinh viên</span>
+                                    </p>
+
+                                    <div class="custom-control custom-switch mt-3 border-top pt-3">
+                                        <input type="checkbox" class="custom-control-input" id="IsActiveSwitch" asp-for="IsActive">
+                                        <label class="custom-control-label font-weight-bold" style="color: @(Model.IsActive == true ? "#024897" : "#dc3545");" for="IsActiveSwitch">
+                                            Phòng đang hoạt động
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="mt-4 mb-4" />
+
+                        <div class="form-group text-right mb-0">
+                            <a asp-action="Index" class="btn btn-light border mr-2">
+                                <i class="fa fa-times-circle"></i> Hủy & Quay lại
+                            </a>
+                            <button type="submit" class="btn text-white px-4" style="background-color: #024897; border-color: #024897;">
+                                <i class="fa fa-save"></i> Cập nhật thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Khởi tạo CKEditor (Đã sửa ID thành Description)
+        if(typeof CKEDITOR !== 'undefined') {
+            CKEDITOR.replace('Description', {
+                height: 150,
+                toolbar: [
+                    ['Bold', 'Italic', 'Underline', 'Strike'],
+                    ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent'],
+                    ['JustifyLeft', 'JustifyCenter', 'JustifyRight']
+                ]
+            });
+        }
+
+        // Script xem trước ảnh khi chọn file mới
+        function previewImage(input) {
+            var fileName = $(input).val().split('\\').pop();
+            if(fileName){
+                $(input).next('.custom-file-label').html(fileName);
+            }
+
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#imagePreview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

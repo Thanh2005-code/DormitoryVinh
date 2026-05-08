@@ -1,0 +1,78 @@
+﻿@model DormitoryVinh.Models.Contract
+
+@{
+    ViewData["Title"] = "Chi tiết Hợp đồng KTX";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    // --- TÍNH TOÁN TỔNG LỆ PHÍ THÁNG ---
+    decimal giaPhong = Model.Room?.Price ?? 0;
+
+    // Giả sử KTX thu thêm 50k/tháng tiền dịch vụ chung (bạn có thể đổi số này tùy ý, hoặc để = 0 nếu miễn phí)
+    decimal phiDichVu = 50000;
+
+    // Cộng lại ra tổng tiền
+    decimal TongTien = giaPhong + phiDichVu;
+}
+}
+
+<div class="container py-5" style="margin-bottom: 50px;">
+    <div class="mb-4">
+        <a asp-action="History" class="btn btn-light border shadow-sm"><i class="fa fa-arrow-left"></i> Quay lại lịch sử</a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header text-white d-flex justify-content-between align-items-center py-3" style="background-color: #024897;">
+            <h5 class="mb-0 text-white"><i class="fa fa-file-text-o"></i> Chi tiết Hợp đồng/Đơn đăng ký #@Model.Id</h5>
+            <span class="small">Ngày lập: @Model.CreatedDate.ToString("dd/MM/yyyy")</span>
+        </div>
+
+        <div class="card-body p-4">
+            <div class="row border-bottom pb-4 mb-4">
+                <div class="col-md-6">
+                    <h5 class="font-weight-bold text-muted mb-3">Thông tin Sinh viên</h5>
+                    <p class="mb-1"><strong>Họ và Tên:</strong> @Model.Student?.FullName</p>
+                    <p class="mb-1"><strong>SĐT liên hệ:</strong> @Model.Student?.Phone</p>
+                    <p class="mb-0"><strong>Email:</strong> @Model.Student?.Email</p>
+                </div>
+                <div class="col-md-6 text-md-right mt-3 mt-md-0">
+                    <h5 class="font-weight-bold text-muted mb-3">Trạng thái hồ sơ</h5>
+                    <span class="badge px-3 py-2" style="font-size: 14px; background-color: #e9ecef; color: #333; border: 1px solid #ccc;">
+                        @(Model.Status == 1 ? "Chờ phê duyệt" : Model.Status == 2 ? "Đang nội trú" : "Đã trả phòng / Hủy")
+                    </span>
+                </div>
+            </div>
+
+            <h5 class="font-weight-bold text-muted mb-3">Thông tin Phòng được cấp</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Khu vực / Tòa nhà</th>
+                            <th class="text-center">Số Phòng</th>
+                            <th class="text-center">Loại phòng (Sức chứa)</th>
+                            <th class="text-right">Đơn giá / Tháng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="align-middle">
+                                <div class="d-flex align-items-center">
+                                    <i class="fa fa-building fa-2x text-muted mr-3"></i>
+                                    <span>@Model.Room?.Building?.Name</span>
+                                </div>
+                            </td>
+                            <td class="text-center align-middle font-weight-bold">Phòng @Model.Room?.RoomNumber</td>
+                            <td class="text-center align-middle">@Model.Room?.Capacity sinh viên</td>
+                            <td class="text-right align-middle text-danger font-weight-bold">@Model.Room?.Price.ToString("N0") ₫</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-right font-weight-bold border-0 pt-4">Tổng lệ phí cần nộp / Tháng:</td>
+                            <td class="text-right font-weight-bold text-danger fs-5 border-0 pt-4" style="font-size: 20px;">TongTien.ToString("N0") ₫</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,122 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Account>
+@{
+    ViewData["Title"] = "Quản lý Cán bộ BQL";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb side">
+            <li class="breadcrumb-item"><a href="/Admin/Home"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item active"><a href="#"><b>Danh sách Cán bộ Ban Quản Lý</b></a></li>
+        </ul>
+        <div id="clock"></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <div class="tile-body">
+
+                    <div class="row element-button mb-3">
+                        <div class="col-sm-12">
+                            <a class="btn btn-add btn-sm" asp-area="Admin" asp-controller="Account" asp-action="Create" title="Thêm cán bộ mới" style="background-color:  #024897; color: white;">
+                                <i class="fa fa-user-plus"></i> Thêm cán bộ BQL
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered text-center align-middle" id="sampleTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Tên đăng nhập</th>
+                                    <th>Họ và tên</th>
+                                    <th>Chức vụ / Phân quyền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="font-weight-bold text-dark">@item.Username</td>
+                                            <td>@(string.IsNullOrEmpty(item.FullName) ? "N/A" : item.FullName)</td>
+                                            <td>
+                                                @* ĐÃ FIX LỖI OBJECT: Dùng item.Role?.RoleName *@
+                                                @switch (item.Role?.RoleName)
+                                                {
+                                                    case "Admin":
+                                                    case "TruongBQL":
+                                                        <span class="badge px-2 py-1" style="background-color:  #024897; color: white;">Trưởng Ban Quản Lý</span>
+                                                        break;
+                                                    case "QuanLyPhong":
+                                                        <span class="badge px-2 py-1" style="background-color: #28a745; color: white;">QL Cơ sở vật chất</span>
+                                                        break;
+                                                    case "QuanLyHopDong":
+                                                        <span class="badge px-2 py-1" style="background-color: #17a2b8; color: white;">QL Nội trú & Hợp đồng</span>
+                                                        break;
+                                                    case "QuanLyTinTuc":
+                                                        <span class="badge px-2 py-1" style="background-color: #ffc107; color: #333;">QL Thông báo</span>
+                                                        break;
+                                                    default:
+                                                        <span class="badge px-2 py-1" style="background-color: #6c757d; color: white;">@(item.Role?.RoleName ?? "Chưa phân quyền")</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (item.IsActive == true)
+                                                {
+                                                    <span class="text-success font-weight-bold"><i class="fa fa-check-circle"></i> Đang hoạt động</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger font-weight-bold"><i class="fa fa-lock"></i> Đã khóa</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa hồ sơ">
+                                                    <i class="fa fa-edit"></i> Sửa
+                                                </a>
+
+                                                @* Không cho phép tự khóa chính mình *@
+                                                @if (User.Identity.Name != item.Username)
+                                                {
+                                                    <form asp-action="LockAccount" asp-route-id="@item.Id" method="post" style="display:inline"
+                                                          onsubmit="return confirm('@(item.IsActive == true ? "Bạn có chắc chắn muốn KHÓA quyền truy cập của cán bộ này?" : "Bạn muốn MỞ KHÓA cho cán bộ này?")')">
+
+                                                        @if (item.IsActive == true)
+                                                        {
+                                                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Khóa tài khoản">
+                                                                <i class="fa fa-lock"></i> Khóa
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Mở khóa tài khoản">
+                                                                <i class="fa fa-unlock"></i> Mở
+                                                            </button>
+                                                        }
+                                                    </form>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">Chưa có dữ liệu cán bộ.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

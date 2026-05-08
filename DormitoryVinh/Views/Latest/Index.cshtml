@@ -1,0 +1,81 @@
+﻿@model IEnumerable<DormitoryVinh.Models.News>
+
+@{
+    ViewData["Title"] = "Bảng tin Ký túc xá";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .news-cover-img {
+        width: 100%;
+        height: 220px !important;
+        object-fit: cover;
+        border-radius: 4px 4px 0 0;
+    }
+</style>
+
+<div class="tg-innerbanner tg-haslayout tg-parallax tg-bginnerbanner" data-z-index="-100" data-parallax="scroll" data-image-src="/images/parallax/bgparallax-07.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                <div class="tg-innerbannercontent">
+                    <h1>Thông báo từ Ban Quản Lý</h1>
+                    <ol class="tg-breadcrumb">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="tg-active">Tin tức & Thông báo</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<main id="tg-main" class="tg-main tg-haslayout">
+    <div class="tg-sectionspace tg-haslayout">
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-12">
+                    <div class="tg-sectionhead">
+                        <h2><span>Cập nhật liên tục</span>Bản tin & Sự kiện KTX</h2>
+                    </div>
+                </div>
+
+                <div id="tg-postslider" class="tg-postslider tg-blogpost owl-carousel">
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <article class="item tg-post shadow-sm border mb-4" style="border-radius: 4px;">
+                                <figure class="mb-0">
+                                    <a asp-controller="Latest" asp-action="Details" asp-route-id="@item.Id">
+                                        <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default-news.jpg" : Url.Content("~/assets/images/news/" + item.ImageUrl))" class="news-cover-img" alt="@item.Title" />
+                                    </a>
+                                </figure>
+                                <div class="tg-postcontent p-3">
+                                    <ul class="tg-DormitoryVinhcategories mb-2">
+                                        <li><a href="javascript:void(0);" class="text-success"><i class="fa fa-bullhorn"></i> Thông báo</a></li>
+                                    </ul>
+                                    <div class="tg-posttitle mb-3">
+                                        <h3 style="font-size: 16px; line-height: 1.4; height: 45px; overflow: hidden;">
+                                            <a asp-controller="Latest" asp-action="Details" asp-route-id="@item.Id" style="color: #333;">@item.Title</a>
+                                        </h3>
+                                    </div>
+                                    <ul class="tg-postmetadata text-muted small d-flex justify-content-between border-top pt-2 mt-2">
+                                        <li><i class="fa fa-calendar text-success"></i> @(item.CreatedDate?.ToString("dd/MM/yyyy") ?? "Mới cập nhật")</li>
+                                        <li><i class="fa fa-eye text-info"></i> @(item.ViewsCount ?? 0) lượt xem</li>
+                                    </ul>
+                                </div>
+                            </article>
+                        }
+                    }
+                    else
+                    {
+                        <div class="col-xs-12 text-center py-4">
+                            <p class="text-muted">Hiện tại không có thông báo nào mới.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

@@ -1,0 +1,67 @@
+﻿@model DormitoryVinh.Models.Room
+
+@{
+    ViewData["Title"] = "Thanh toán lệ phí Đăng ký nội trú";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+    <div class="text-center mb-4">
+        <h3 class="fw-bold" style="color: #024897;"><i class="fa fa-university"></i> Xác Nhận Đăng Ký & Thanh Toán</h3>
+    </div>
+
+    @if (Model == null)
+    {
+        <div class="alert alert-warning text-center">
+            Bạn chưa chọn phòng. <a asp-controller="Phong" asp-action="Index">Quay lại danh sách phòng</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 justify-content-center">
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="mb-3 fw-bold text-success">Thông Tin Phòng Đăng Ký</h5>
+                        <table class="table table-bordered">
+                            <tr><th>Tòa nhà</th><td>@Model.Building?.Name</td></tr>
+                            <tr><th>Phòng</th><td>Phòng @Model.RoomNumber</td></tr>
+                            <tr><th>Đơn giá/Tháng</th><td class="text-danger fw-bold">@Model.Price.ToString("N0") VNĐ</td></tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="mb-3 fw-bold">Chọn Phương Thức Thanh Toán Lệ Phí / Tiền Cọc</h5>
+                        <form asp-controller="DangKy" asp-action="XuLyThanhToan" method="post">
+                            <input type="hidden" name="PhongId" value="@Model.Id" />
+                            <input type="hidden" name="SoTien" value="@Model.Price" /> <div class="d-flex gap-4 mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" id="chuyenkhoan" value="ChuyenKhoan" checked>
+                                    <label class="form-check-label" for="chuyenkhoan">
+                                        <i class="fa fa-bank text-info"></i> Chuyển khoản ngân hàng <br>
+                                        <small class="text-muted">Chuyển trực tiếp cho BQL KTX</small>
+                                    </label>
+                                </div>
+
+                                <div class="form-check ms-4">
+                                    <input class="form-check-input" type="radio" name="paymentMethod" id="vnpay" value="VNPAY">
+                                    <label class="form-check-label" for="vnpay">
+                                        <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Icon-VNPAY-QR.png" style="height: 25px; width: auto;" alt="VNPAY">
+                                        VNPAY QR / ATM <br>
+                                        <small class="text-muted">Thanh toán online tự động</small>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn text-white w-100 py-3 fw-bold shadow" style="background-color: #024897; font-size: 18px;">
+                                TIẾN HÀNH THANH TOÁN
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

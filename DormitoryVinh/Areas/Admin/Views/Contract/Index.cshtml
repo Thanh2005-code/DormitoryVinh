@@ -1,0 +1,146 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Contract>
+@Html.AntiForgeryToken()
+
+@{
+    ViewData["Title"] = "Quản lý Hợp đồng KTX";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb side">
+            <li class="breadcrumb-item"><a href="/Admin/Home"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item active"><a href="#"><b>Danh sách Hợp đồng / Đơn nội trú</b></a></li>
+        </ul>
+        <div id="clock" class="font-weight-bold" style="color: #024897;"></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <div class="tile-body">
+
+                    <div class="row element-button mb-3">
+                        <div class="col-sm-12">
+                            <a class="btn btn-add btn-sm" asp-area="Admin" asp-controller="Contract" asp-action="Create" title="Lập hợp đồng mới" style="background-color: #024897; color: white;">
+                                <i class="fa fa-plus"></i> Lập hợp đồng mới
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered text-center align-middle" id="sampleTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Mã Hợp đồng</th>
+                                    <th>Sinh viên</th>
+                                    <th>SĐT Liên hệ</th>
+                                    <th>Phòng KTX</th>
+                                    <th>Thời hạn lưu trú</th>
+                                    <th>Trạng thái</th>
+                                    <th width="120">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var hd in Model)
+                                    {
+                                        <tr>
+                                            <td class="font-weight-bold text-danger">@hd.ContractCode</td>
+
+                                            <td class="font-weight-bold text-dark text-left">
+                                                @(hd.Student?.FullName ?? "N/A")
+                                            </td>
+
+                                            <td>
+                                                <span class="badge bg-light text-dark border">
+                                                    <i class="fa fa-phone"></i> @(hd.Student?.Phone ?? "N/A")
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="font-weight-bold text-info">Phòng @(hd.Room?.RoomNumber ?? "N/A")</span>
+                                            </td>
+
+                                            <td>
+                                                <small class="d-block"><b>Từ:</b> @(hd.StartDate.ToString("dd/MM/yyyy"))</small>
+                                                <small class="d-block"><b>Đến:</b> @(hd.EndDate.ToString("dd/MM/yyyy"))</small>
+                                            </td>
+
+                                            <td>
+                                                @if (hd.Status == 0)
+                                                {
+                                                    <span class="badge bg-warning text-dark px-2 py-1"><i class="fa fa-hourglass-half"></i> Chờ duyệt</span>
+                                                }
+                                                else if (hd.Status == 1)
+                                                {
+                                                    <span class="badge text-white px-2 py-1" style="background-color: #024897;"><i class="fa fa-check"></i> Có hiệu lực</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary text-white px-2 py-1"><i class="fa fa-ban"></i> Đã thanh lý</span>
+                                                }
+                                            </td>
+
+                                            <td>
+                                                <a class="btn btn-outline-primary btn-sm edit" asp-action="Edit" asp-route-id="@hd.Id" title="Cập nhật hợp đồng">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+
+                                                <button type="button" class="btn btn-outline-danger btn-sm trash" onclick="thanhLyHopDong(@hd.Id, '@hd.ContractCode')" title="Thanh lý / Xóa">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-muted py-4">Chưa có hợp đồng nào trong hệ thống.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <script>
+        // --- HÀM GỌI AJAX ĐỂ XÓA/THANH LÝ HỢP ĐỒNG ---
+        function thanhLyHopDong(id, maHopDong) {
+            if (confirm('CẢNH BÁO: Bạn có chắc chắn muốn thanh lý / xóa hợp đồng [' + maHopDong + '] không?\nHành động này sẽ giải phóng 1 chỗ trống trong phòng.')) {
+
+                // Lấy Token chống CSRF (Bảo mật)
+                var token = $('input[name="__RequestVerificationToken"]').val();
+
+                $.ajax({
+                    // ĐÃ FIX: Chuyển url gọi ajax sang chuẩn ContractController
+                    url: '/Admin/Contract/Delete',
+                    type: 'POST',
+                    data: {
+                        id: id,
+                        __RequestVerificationToken: token
+                    },
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message);
+                            location.reload();
+                        } else {
+                            alert('Lỗi: ' + res.message);
+                        }
+                    },
+                    error: function () {
+                        alert('Đã xảy ra lỗi kết nối với Server!');
+                    }
+                });
+            }
+        }
+    </script>
+}

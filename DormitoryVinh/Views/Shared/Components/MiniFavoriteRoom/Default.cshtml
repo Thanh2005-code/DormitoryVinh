@@ -1,0 +1,51 @@
+﻿@model IEnumerable<DormitoryVinh.Models.FavoriteRoom>
+@* Giả định bạn có bảng PhongYeuThich trong Database, nối giữa SinhVien và Phong *@
+
+@if (Model == null || !Model.Any())
+{
+    <div class="tg-description text-center" style="padding: 20px 15px;">
+        <i class="fa fa-heart-o text-muted mb-2" style="font-size: 24px;"></i>
+        <p class="text-muted mb-0">Bạn chưa lưu tâm phòng nào!</p>
+    </div>
+}
+else
+{
+    <div class="tg-minicartbody" style="max-height: 300px; overflow-y: auto;">
+        @foreach (var item in Model)
+        {
+            <div class="tg-minicarproduct d-flex align-items-center" style="padding: 12px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s;">
+
+                <figure style="margin: 0 12px 0 0; width: 60px; height: 60px; flex-shrink: 0;">
+                    <a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id">
+                        <img src="@(string.IsNullOrEmpty(item.Room?.ImageUrl) ? "/images/default-room.jpg" : Url.Content("~/assets/images/rooms/" + item.Room.ImageUrl))"
+                             alt="Phòng @item.Room?.RoomNumber"
+                             style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;">
+                    </a>
+                </figure>
+
+                <div class="tg-minicarproductdata" style="flex: 1;">
+                    <h5 style="font-size: 14px; margin: 0 0 4px; font-weight: bold;">
+                        <a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id" style="color: #333;">
+                            Phòng @item.Room?.RoomNumber
+                        </a>
+                    </h5>
+                    <p style="font-size: 12px; color: #777; margin: 0 0 4px;">
+                        <i class="fa fa-building-o"></i> Tòa @item.Room?.Building?.Name
+                    </p>
+                    <h6 style="color: #024897; margin: 0; font-size: 13px; font-weight: bold;">
+                        @item.Room?.Price.ToString("N0") ₫ <small class="text-muted">/ tháng</small>
+                    </h6>
+                </div>
+
+                <a href="javascript:void(0);" onclick="xoaPhongYeuThich(@item.Id)" class="text-danger ml-2" title="Bỏ lưu" style="font-size: 16px;">
+                    <i class="fa fa-trash-o"></i>
+                </a>
+            </div>
+        }
+    </div>
+    <div class="tg-minicartfoot" style="padding: 10px; background: #fafafa; border-top: 1px solid #eee;">
+        <a asp-controller="PhongYeuThich" asp-action="Index" class="tg-btn tg-active w-100 text-center" style="display: block; background-color: #024897; color: white; padding: 8px 0; border-radius: 4px;">
+            Xem tất cả phòng đã lưu
+        </a>
+    </div>
+}

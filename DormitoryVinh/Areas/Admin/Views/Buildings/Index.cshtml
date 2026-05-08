@@ -1,0 +1,109 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Building>
+
+@{
+    ViewData["Title"] = "Quản lý Tòa nhà KTX";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb side">
+            <li class="breadcrumb-item"><a href="/Admin/Home"><i class="fa fa-home fa-lg"></i></a></li>
+            <li class="breadcrumb-item active"><a href="#"><b>Danh sách Tòa nhà / Khu nội trú</b></a></li>
+        </ul>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <div class="tile-body">
+
+                    <div class="row element-button mb-3">
+                        <div class="col-sm-12">
+                            <a class="btn btn-add btn-sm" asp-area="Admin" asp-controller="Buildings" asp-action="Create" title="Thêm Tòa nhà mới" style="background-color: #024897; color: white;">
+                                <i class="fas fa-plus"></i> Khởi tạo Tòa nhà mới
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-bordered text-center align-middle" id="sampleTable">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th width="50">ID</th>
+                                    <th width="100">Ảnh đại diện</th>
+                                    <th>Tên / Ký hiệu Tòa nhà</th>
+                                    <th>Tổng số phòng</th>
+                                    <th>Trạng thái</th>
+                                    <th width="120">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="align-middle">@item.Id</td>
+                                            <td class="align-middle">
+                                                <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default-building.png" : "/assets/images/buildings/" + item.ImageUrl)"
+                                                     alt="@item.Name"
+                                                     class="img-thumbnail"
+                                                     style="width: 70px; height: 70px; object-fit: cover; border-radius: 4px;"
+                                                     onerror="this.src='/images/default-building.png';" />
+                                            </td>
+                                            <td class="align-middle font-weight-bold text-dark">
+                                                @item.Name
+                                            </td>
+                                            <td class="align-middle">
+                                                <span class="badge px-2 py-1" style="background-color: #17a2b8; color: white; font-size: 13px;">
+                                                    <i class="fa fa-bed"></i> @(item.Rooms != null ? item.Rooms.Count() : 0) phòng
+                                                </span>
+                                            </td>
+                                            <td class="align-middle">
+                                                @if (item.IsActive == true)
+                                                {
+                                                    <span class="badge px-2 py-1" style="background-color: #024897; color: white;"><i class="fa fa-check-circle"></i> Đang hoạt động</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge px-2 py-1" style="background-color: #dc3545; color: white;"><i class="fa fa-lock"></i> Tạm ngưng</span>
+                                                }
+                                            </td>
+                                            <td class="align-middle">
+                                                <a class="btn btn-outline-primary btn-sm edit" asp-action="Edit" asp-route-id="@item.Id" title="Chỉnh sửa thông tin">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+
+                                                <form asp-action="ToggleStatus" asp-route-id="@item.Id" method="post" style="display:inline" onsubmit="return confirm('@(item.IsActive == true ? $"Bạn có chắc muốn TẠM NGƯNG hoạt động {item.Name} không?" : $"Mở lại hoạt động cho {item.Name}?")');">
+                                                    @if (item.IsActive == true)
+                                                    {
+                                                        <button type="submit" class="btn btn-outline-warning btn-sm" title="Tạm ngưng hoạt động">
+                                                            <i class="fas fa-lock"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="submit" class="btn btn-outline-success btn-sm" title="Mở khóa tòa nhà">
+                                                            <i class="fas fa-unlock"></i>
+                                                        </button>
+                                                    }
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-muted py-4">Chưa có dữ liệu tòa nhà nào trong hệ thống.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

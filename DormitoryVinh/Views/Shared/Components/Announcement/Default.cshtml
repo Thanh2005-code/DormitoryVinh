@@ -1,0 +1,67 @@
+﻿@model IEnumerable<DormitoryVinh.Models.News>
+
+<div class="container" style="margin-bottom: 40px;">
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+            <div class="tg-sectionhead text-center mb-4">
+                <h2><span>Cập nhật nhanh chóng</span>Thông Báo Ký Túc Xá</h2>
+                <a class="tg-btn" asp-controller="Latest" asp-action="Index">Xem tất cả</a>
+            </div>
+        </div>
+
+        <div class="col-xs-12">
+            <div id="tg-postslider" class="tg-postslider tg-blogpost owl-carousel">
+
+                @if (Model != null && Model.Any())
+                {
+                    @foreach (var item in Model)
+                    {
+                        <article class="item tg-post shadow-sm border mb-3" style="border-radius: 4px; background-color: #fff;">
+                            <figure class="mb-0">
+                                <a asp-controller="Latest" asp-action="Details" asp-route-id="@item.Id">
+                                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default-news.jpg" : Url.Content("~/assets/images/news/" + item.ImageUrl))"
+                                         alt="@item.Title"
+                                         style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px 4px 0 0;"
+                                         onerror="this.onerror=null;this.src='/images/default-news.jpg';">
+                                </a>
+                            </figure>
+
+                            <div class="tg-postcontent p-3">
+                                <ul class="tg-DormitoryVinhcategories mb-2">
+                                    <li><a href="javascript:void(0);" class="text-success font-weight-bold"><i class="fa fa-bullhorn"></i> Bản tin BQL</a></li>
+                                </ul>
+
+                                @if (item.IsFeatured == true)
+                                {
+                                    <div class="tg-themetagbox" style="position: absolute; top: 10px; right: 10px; z-index: 10;">
+                                        <span class="tg-themetag" style="background: #dc3545; color: white; padding: 4px 10px; border-radius: 3px; font-size: 11px;">Quan trọng</span>
+                                    </div>
+                                }
+
+                                <div class="tg-posttitle mb-2">
+                                    <h3 style="font-size: 16px; line-height: 1.4; height: 45px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                        <a asp-controller="Latest" asp-action="Details" asp-route-id="@item.Id" style="color: #333;">@item.Title</a>
+                                    </h3>
+                                </div>
+
+                                <span class="tg-bookwriter text-muted small d-block mb-3">Ngày đăng: @(item.CreatedDate?.ToString("dd/MM/yyyy") ?? "Gần đây")</span>
+
+                                <ul class="tg-postmetadata border-top pt-3 mt-2 d-flex justify-content-between" style="list-style: none; padding-left: 0;">
+                                    <li><a href="javascript:void(0);" class="text-muted"><i class="fa fa-comment-o text-success mr-1"></i> <i>@(item.NewsComments?.Count ?? 0) Phản hồi</i></a></li>
+                                    <li><a href="javascript:void(0);" class="text-muted"><i class="fa fa-eye text-info mr-1"></i> <i>@(item.ViewsCount ?? 0) Lượt xem</i></a></li>
+                                </ul>
+                            </div>
+                        </article>
+                    }
+                }
+                else
+                {
+                    <div class="w-100 text-center py-4">
+                        <p class="text-muted">Hiện chưa có thông báo nào từ Ban Quản Lý.</p>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+</div>

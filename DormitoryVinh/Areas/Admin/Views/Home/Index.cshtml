@@ -1,0 +1,155 @@
+﻿@{
+    ViewData["Title"] = "Bảng điều khiển KTX";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb">
+            <li class="breadcrumb-item"><i class="fa fa-home fa-lg"></i></li>
+            <li class="breadcrumb-item"><a href="#"><b>Bảng điều khiển Trung tâm</b></a></li>
+        </ul>
+        <div id="clock" class="font-weight-bold" style="color: #024897;"></div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="widget-small primary coloured-icon" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+                <i class="icon fa fa-building fa-3x" style="background-color: #024897;"></i>
+                <div class="info">
+                    <h4 class="text-muted mb-1">Tổng số phòng</h4>
+                    <p class="mb-0" style="font-size: 24px;"><b>@ViewBag.TongSoPhong</b></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="widget-small warning coloured-icon" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+                <i class="icon fa fa-bed fa-3x" style="background-color: #ffc107; color: white;"></i>
+                <div class="info">
+                    <h4 class="text-muted mb-1">Giường trống</h4>
+                    <p class="mb-0" style="font-size: 24px; color: #d39e00;"><b>@ViewBag.PhongTrong</b></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="widget-small info coloured-icon" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+                <i class="icon fa fa-users fa-3x" style="background-color: #17a2b8;"></i>
+                <div class="info">
+                    <h4 class="text-muted mb-1">Sinh viên nội trú</h4>
+                    <p class="mb-0" style="font-size: 24px; color: #17a2b8;"><b>@ViewBag.TongSinhVien</b></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="widget-small danger coloured-icon" style="border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05);">
+                <i class="icon fa fa-exclamation-triangle fa-3x" style="background-color: #dc3545;"></i>
+                <div class="info">
+                    <h4 class="text-muted mb-1">Sự cố chờ xử lý</h4>
+                    <p class="mb-0" style="font-size: 24px; color: #dc3545;"><b>@ViewBag.SuCoChoXuLy</b></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 col-lg-6">
+
+            <div class="tile shadow-sm" style="border-radius: 8px;">
+                <h3 class="tile-title border-bottom pb-2 mb-3" style="color: #024897;"><i class="fa fa-file-text-o"></i> Đơn đăng ký nội trú mới</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover text-center align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Mã Đơn</th>
+                                <th>Sinh viên</th>
+                                <th>Phòng ĐK</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.LatestHopDongs != null)
+                            {
+                                foreach (var h in ViewBag.LatestHopDongs)
+                                {
+                                    <tr>
+                                        <td class="font-weight-bold text-danger">@h.ContractCode</td>
+                                        <td>@(h.Student?.FullName ?? "N/A")</td>
+                                        <td class="font-weight-bold text-info">P.@(h.Room?.RoomNumber ?? "N/A")</td>
+                                        <td>
+                                            @if (h.Status == 0)
+                                            {
+                                                <span class="badge bg-warning text-dark px-2 py-1">Chờ duyệt</span>
+                                            }
+                                            else if (h.Status == 1)
+                                            {
+                                                <span class="badge text-white px-2 py-1" style="background-color: #024897;">Đã xếp phòng</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary text-white px-2 py-1">Đã hủy</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="4" class="text-muted">Chưa có dữ liệu.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tile shadow-sm" style="border-radius: 8px;">
+                <h3 class="tile-title border-bottom pb-2 mb-3" style="color: #024897;"><i class="fa fa-user-plus"></i> Hồ sơ sinh viên mới</h3>
+                <div class="table-responsive">
+                    <table class="table table-hover text-center align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Mã SV</th>
+                                <th>Họ và tên</th>
+                                <th>Email</th>
+                                <th>SĐT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (ViewBag.LatestSinhViens != null)
+                            {
+                                foreach (var s in ViewBag.LatestSinhViens)
+                                {
+                                    <tr>
+                                        <td class="font-weight-bold text-secondary">@s.Id</td>
+                                        <td class="text-left font-weight-bold text-dark">@s.FullName</td>
+                                        <td class="text-left">@s.Email</td>
+                                        <td><span class="badge bg-light text-dark border">@s.Phone</span></td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="4" class="text-muted">Chưa có dữ liệu.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-md-12 col-lg-6">
+            <div class="tile shadow-sm" style="border-radius: 8px;">
+                <h3 class="tile-title border-bottom pb-2 mb-3 text-secondary"><i class="fa fa-line-chart"></i> Thống kê lượng sinh viên nội trú (6 tháng)</h3>
+                <div class="embed-responsive embed-responsive-16by9">
+                    <canvas class="embed-responsive-item" id="lineChartDemo"></canvas>
+                </div>
+            </div>
+
+            <div class="tile shadow-sm" style="border-radius: 8px;">
+                <h3 class="tile-title border-bottom pb-2 mb-3 text-secondary"><i class="fa fa-bar-chart"></i> Báo cáo thu phí lưu trú (6 tháng)</h3>
+                <div class="embed-responsive embed-responsive-16by9">
+                    <canvas class="embed-responsive-item" id="barChartDemo"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

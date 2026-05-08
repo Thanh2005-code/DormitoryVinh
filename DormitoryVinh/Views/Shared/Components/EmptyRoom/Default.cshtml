@@ -1,0 +1,97 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Room>
+
+<style>
+    .room-cover-img {
+        width: 100%;
+        height: 250px !important;
+        object-fit: cover;
+    }
+
+    .tg-postbook {
+        border-radius: 8px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .tg-postbook:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+</style>
+
+<section class="tg-sectionspace tg-haslayout bg-light" style="padding: 60px 0;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="tg-newrelease">
+
+                <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4 mb-4">
+                    <div class="tg-sectionhead mb-4" style="padding-bottom: 20px;">
+                        <h2 style="line-height: 1.4; font-size: 26px;">
+                            <span>Cơ hội trong tầm tay</span>
+                            Phòng Trống <br /> Mới Nhất
+                        </h2>
+                    </div>
+                    <div class="tg-description mb-4 text-muted" style="line-height: 1.6;">
+                        <p>
+                            Cập nhật ngay những căn phòng vừa trống chỗ với vị trí đẹp, tiện nghi đầy đủ và mức giá ưu đãi nhất dành riêng cho sinh viên Đại học Vinh. Đừng bỏ lỡ cơ hội sở hữu không gian sống lý tưởng!
+                        </p>
+                    </div>
+                    <div class="tg-btns">
+                        <a class="tg-btn tg-active" asp-controller="Phong" asp-action="Index" style="background-color: #024897; border: none; border-radius: 4px;">Xem tất cả phòng</a>
+                    </div>
+                </div>
+
+                <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8">
+                    <div class="row tg-newreleaseDormitoryVinh">
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var item in Model.Take(3)) // Giữ nguyên logic chỉ lấy 3 phòng cho đẹp layout
+                            {
+                                <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4">
+                                    <div class="tg-postbook shadow-sm border bg-white" style="overflow: hidden; margin-bottom: 20px;">
+
+                                        <figure class="tg-featureimg m-0 position-relative">
+                                            <a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id">
+                                                <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "/images/default-room.jpg" : Url.Content("~/assets/images/rooms/" + item.ImageUrl))" alt="Phòng @item.RoomNumber" class="room-cover-img" />
+                                            </a>
+                                            <div class="position-absolute" style="top: 10px; left: 0px;">
+                                                <span class="badge" style="background-color: #dc3545; color: white; padding: 5px 12px; border-top-right-radius: 15px; border-bottom-right-radius: 15px;">MỚI TRỐNG</span>
+                                            </div>
+                                        </figure>
+
+                                        <div class="tg-postbookcontent p-3 text-center">
+                                            <ul class="tg-DormitoryVinhcategories mb-2" style="list-style: none; padding: 0;">
+                                                <li><span class="text-muted small"><i class="fa fa-building-o text-success"></i> Tòa nhà @item.Building?.Name</span></li>
+                                            </ul>
+
+                                            <div class="tg-booktitle mb-2">
+                                                <h3 style="font-size: 18px; font-weight: bold; margin: 0;">
+                                                    <a asp-controller="Phong" asp-action="Details" asp-route-id="@item.Id" style="color: #333;">Phòng @item.RoomNumber</a>
+                                                </h3>
+                                            </div>
+
+                                            <div class="small text-muted mb-2">
+                                                <i class="fa fa-user"></i> Còn @(item.Capacity - item.CurrentOccupancy) giường trống
+                                            </div>
+
+                                            <span class="tg-bookprice d-block border-top pt-3 mt-3">
+                                                <ins style="color: #024897; font-size: 16px; font-weight: bold; text-decoration: none;">@item.Price.ToString("N0") ₫</ins> <small class="text-muted">/ tháng</small>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="col-12 text-center text-muted py-5">
+                                <i class="fa fa-bed fa-3x mb-3" style="opacity: 0.3;"></i>
+                                <p>Đang cập nhật danh sách phòng trống...</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>

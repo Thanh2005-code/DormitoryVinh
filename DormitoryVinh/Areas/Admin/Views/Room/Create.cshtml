@@ -1,0 +1,134 @@
+﻿@model DormitoryVinh.Models.Room
+
+@{
+    ViewData["Title"] = "Thêm Phòng KTX mới";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<main class="app-content" style="padding-top: 20px;">
+    <div class="app-title mb-4">
+        <ul class="app-breadcrumb breadcrumb side">
+            <li class="breadcrumb-item"><a asp-action="Index"><i class="fa fa-bed"></i> Quản lý Phòng KTX</a></li>
+            <li class="breadcrumb-item active"><b>Thêm Phòng mới</b></li>
+        </ul>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="tile shadow-sm border-0" style="border-radius: 8px;">
+                <h3 class="tile-title mb-4 border-bottom pb-3" style="color: #024897;">
+                    <i class="fa fa-plus-square"></i> Khởi tạo Phòng lưu trú mới
+                </h3>
+
+                <div class="tile-body">
+                    <form asp-action="Create" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="row">
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Số phòng / Tên phòng <span class="text-danger">*</span></label>
+                                        <input asp-for="RoomNumber" class="form-control" placeholder="VD: 101, 102A..." required />
+                                        <span asp-validation-for="RoomNumber" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Thuộc Tòa nhà <span class="text-danger">*</span></label>
+                                        <select asp-for="BuildingId" class="form-control" asp-items="ViewBag.BuildingId" required>
+                                            <option value="">-- Chọn Tòa nhà --</option>
+                                        </select>
+                                        <span asp-validation-for="BuildingId" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Sức chứa (Số giường) <span class="text-danger">*</span></label>
+                                        <input asp-for="Capacity" class="form-control" type="number" min="1" max="20" placeholder="VD: 4, 6, 8..." required />
+                                        <span asp-validation-for="Capacity" class="text-danger"></span>
+                                    </div>
+
+                                    <div class="form-group col-md-6 mb-3">
+                                        <label class="font-weight-bold">Đơn giá / Tháng (VNĐ)</label>
+                                        <input asp-for="Price" class="form-control" type="number" step="1000" placeholder="VD: 500000" />
+                                    </div>
+
+                                    <div class="form-group col-md-12 mb-3">
+                                        <label class="font-weight-bold">Tiện ích / Mô tả phòng</label>
+                                        <textarea class="form-control" asp-for="Description" id="Description"></textarea>
+                                        <script>
+                                            if(typeof CKEDITOR !== 'undefined') {
+                                                // ĐÃ FIX: Đổi 'mota' thành 'Description' để CKEditor nhận diện đúng
+                                                CKEDITOR.replace('Description', {
+                                                    height: 150,
+                                                    toolbar: [
+                                                        ['Bold', 'Italic', 'Underline', 'Strike'],
+                                                        ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent'],
+                                                        ['JustifyLeft', 'JustifyCenter', 'JustifyRight']
+                                                    ]
+                                                });
+                                            }
+                                        </script>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 border-left">
+                                <div class="form-group mb-4 text-center">
+                                    <label class="font-weight-bold d-block text-left mb-2">Ảnh thực tế phòng</label>
+                                    <div class="mb-3">
+                                        <img id="imagePreview"
+                                             src="/images/default-room.png"
+                                             alt="Ảnh xem trước"
+                                             class="img-fluid rounded border shadow-sm w-100"
+                                             style="max-height: 200px; object-fit: cover;"
+                                             onerror="this.src='/images/default-room.png';" />
+                                    </div>
+                                    <div class="custom-file text-left">
+                                        <input type="file" name="ImageFile" class="custom-file-input" id="customFile" accept="image/*" onchange="previewImage(this)">
+                                        <label class="custom-file-label" for="customFile">Chọn ảnh tải lên...</label>
+                                    </div>
+                                </div>
+
+                                <div class="alert alert-info mt-4 p-2" style="font-size: 13px; background-color: #e3f2fd; border-color: #bbdefb; color: #0d47a1;">
+                                    <i class="fa fa-info-circle"></i> <b>Lưu ý:</b> Hệ thống sẽ tự động gán "Số người đang ở = 0" và mở trạng thái hiển thị cho phòng mới này.
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="mt-4 mb-4" />
+
+                        <div class="form-group text-right mb-0">
+                            <a asp-action="Index" class="btn btn-light border mr-2">
+                                <i class="fa fa-times-circle"></i> Hủy & Quay lại
+                            </a>
+                            <button type="submit" class="btn text-white px-4" style="background-color: #024897;">
+                                <i class="fa fa-save"></i> Lưu Phòng KTX
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Script xem trước ảnh khi tải lên
+        function previewImage(input) {
+            var fileName = $(input).val().split('\\').pop();
+            if(fileName){
+                $(input).next('.custom-file-label').html(fileName);
+            }
+
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#imagePreview').attr('src', e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

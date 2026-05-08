@@ -1,0 +1,23 @@
+﻿@model IEnumerable<DormitoryVinh.Models.Building>
+
+<div class="tg-widget tg-widgetcategories">
+    <div class="tg-widgettitle">
+        <h3>Khu Vực Ký Túc Xá</h3>
+    </div>
+    <div class="tg-widgetcontent">
+        <ul>
+            @foreach (var khu in Model)
+            {
+                // Logic đếm số phòng còn chỗ trống trong khu này
+                var soPhongTrong = khu.Rooms.Count(p => p.CurrentOccupancy < p.Capacity);
+
+                <li>
+                    <a asp-controller="Phong" asp-action="TheoKhuVuc" asp-route-id="@khu.Id">
+                        @khu.Name
+                        <span>(@soPhongTrong phòng trống)</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+</div>

@@ -1,0 +1,125 @@
+﻿@model DormitoryVinh.Models.Room
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Xác nhận đăng ký phòng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Giả sử bạn lấy được thông tin sinh viên từ Session hoặc ViewBag
+    var tenSinhVien = Context.Session.GetString("FullName") ?? "Sinh viên nội trú";
+    var emailSv = Context.Session.GetString("Email") ?? "";
+}
+
+<div class="tg-innerbanner tg-haslayout tg-parallax tg-bginnerbanner" data-z-index="-100" data-parallax="scroll" data-image-src="/images/parallax/bgparallax-07.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xs-12">
+                <div class="tg-innerbannercontent">
+                    <h1>Xác nhận Đơn đăng ký</h1>
+                    <ol class="tg-breadcrumb">
+                        <li><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                        <li class="tg-active">Đăng ký phòng</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5" style="margin-top: 40px; margin-bottom: 50px;">
+    @if (Model == null)
+    {
+        <div class="alert alert-warning text-center">
+            <h4><i class="fa fa-exclamation-triangle"></i> Bạn chưa chọn phòng nào!</h4>
+            <p>Vui lòng quay lại danh sách để chọn phòng bạn muốn đăng ký.</p>
+            <a asp-controller="Phong" asp-action="Index" class="btn btn-success mt-3" style="background-color: #024897; border: none;">Xem danh sách phòng</a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-7 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white pb-0 pt-4 border-bottom-0">
+                        <h4 class="font-weight-bold" style="color: #024897;"><i class="fa fa-info-circle"></i> Thông tin phòng đăng ký</h4>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 30%;">Khu vực / Tòa nhà:</th>
+                                    <td><strong>@Model.Building?.Name</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Số phòng:</th>
+                                    <td><span class="badge badge-success" style="font-size: 16px; background-color: #024897;">Phòng @Model.RoomNumber</span></td>
+                                </tr>
+                                <tr>
+                                    <th>Quy mô:</th>
+                                    <td>@Model.Capacity sinh viên / phòng</td>
+                                </tr>
+                                <tr>
+                                    <th>Tình trạng:</th>
+                                    <td>
+                                        Đang có @Model.CurrentOccupancy người
+                                        <span class="text-danger">(Còn trống @(Model.Capacity - Model.CurrentOccupancy) giường)</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Đơn giá thuê:</th>
+                                    <td class="text-danger font-weight-bold" style="font-size: 18px;">@Model.Price.ToString("N0") VNĐ / Tháng</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-5">
+                <div class="card shadow-lg border-0" style="background-color: #fcfcfc;">
+                    <div class="card-body p-4">
+                        <h4 class="font-weight-bold mb-4 border-bottom pb-2">Phiếu Xác Nhận</h4>
+
+                        <div class="mb-3">
+                            <label class="text-muted small mb-0">Người đăng ký</label>
+                            <p class="font-weight-bold mb-0">@tenSinhVien</p>
+                        </div>
+                        <div class="mb-4">
+                            <label class="text-muted small mb-0">Tài khoản (Email)</label>
+                            <p class="font-weight-bold mb-0">@emailSv</p>
+                        </div>
+
+                        <div class="bg-light p-3 rounded mb-4 border">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Tiền phòng (1 tháng):</span>
+                                <strong>@Model.Price.ToString("N0") ₫</strong>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Phí hồ sơ:</span>
+                                <strong>Miễn phí</strong>
+                            </div>
+                            <hr />
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="font-weight-bold">Tổng cần thanh toán:</span>
+                                <h3 class="text-danger font-weight-bold mb-0">@Model.Price.ToString("N0") ₫</h3>
+                            </div>
+                        </div>
+
+                        <form asp-controller="DangKy" asp-action="XacNhan" method="post">
+                            <input type="hidden" name="PhongId" value="@Model.Id" />
+                            <div class="form-check mb-4">
+                                <input class="form-check-input" type="checkbox" required id="camket">
+                                <label class="form-check-label text-muted small" for="camket">
+                                    Tôi cam kết tuân thủ các nội quy của Ban quản lý Ký túc xá và đồng ý với các điều khoản nội trú.
+                                </label>
+                            </div>
+                            <button type="submit" class="tg-btn tg-active w-100 font-weight-bold py-3" style="background-color: #024897; color: white; border: none; border-radius: 4px;">
+                                XÁC NHẬN ĐĂNG KÝ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
